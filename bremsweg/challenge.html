@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bremsweg-Challenge · NT 10</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--koralle-h:#FBE0DA;--blau-h:#DDEFF8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink);padding:10px 16px;display:flex;align-items:center;gap:14px}
+.top svg{width:44px;height:44px;flex:none}
+.top h1{font-family:"Arial Black",Arial,sans-serif;font-size:22px;margin:0;line-height:1.1}
+.top small{display:block;color:var(--muted);font-size:13px}
+.sterne-ges{margin-left:auto;font-weight:bold;font-size:20px;white-space:nowrap}
+.sterne-ges span{color:var(--gelb)}
+main{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+.btn{min-height:48px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:6px 18px;font-weight:bold;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn.prim{background:var(--gruen);color:#fff;border-color:var(--gruen-d)}
+.btn.gelb{background:var(--gelb)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.intro{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:14px 20px;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
+.intro h2{margin:0 0 4px;font-size:22px}
+.intro p{margin:4px 0}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.lk{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:130px;border:2px solid var(--ink);border-radius:18px;background:#fff;padding:12px 14px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+.lk:disabled{opacity:.45;cursor:default;box-shadow:none}
+.lk .n{font-size:13px;color:var(--muted);font-weight:bold;text-transform:uppercase;letter-spacing:.05em}
+.lk b{font-size:19px}
+.lk .w{font-size:14px;color:var(--muted)}
+.lk .st{margin-top:auto;font-size:24px;letter-spacing:2px;color:#cfd6cf}
+.lk .st i{font-style:normal;color:var(--gelb)}
+.karte{background:#fff;border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.kkopf{background:var(--gruen-h);border-bottom:2px solid var(--ink);padding:12px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.kkopf h2{margin:0;font-size:24px}
+.kkopf p{margin:4px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;font-size:15px;font-weight:bold}
+.zurueck{margin-left:auto}
+.schritt{padding:14px 20px;border-bottom:2px solid #e3e8e1}
+.schritt h3{margin:0 0 8px;font-size:19px;display:flex;gap:10px;align-items:center}
+.schritt h3 .k{background:var(--gruen);color:#fff;border-radius:999px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.schritt.zu{opacity:.4;pointer-events:none}
+.zz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zz input{width:150px;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:22px;text-align:right}
+.fb{margin:8px 0 0;padding:8px 12px;border-radius:12px;display:none}
+.fb.gut,.fb.schlecht,.fb.tipp,.fb.loes{display:block}
+.fb.gut{background:var(--gruen-h)}.fb.schlecht{background:var(--koralle-h)}.fb.tipp{background:var(--gelb-h)}.fb.loes{background:var(--blau-h)}
+.buehne{position:relative;background:#cfe8f5}
+canvas{display:block;width:100%;touch-action:manipulation}
+.steuer{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.pedal{width:150px;height:96px;border:3px solid var(--ink);border-radius:22px 22px 30px 30px;background:linear-gradient(#ef6b55,#c8402b);color:#fff;
+  font:900 24px "Arial Black",Arial,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 0 #7a2416;user-select:none;-webkit-user-select:none;touch-action:none}
+.pedal:active,.pedal.tritt{transform:translateY(5px);box-shadow:0 1px 0 #7a2416}
+.pedal:disabled{filter:grayscale(.7);opacity:.6}
+.merk{font-size:16px;color:var(--muted)}
+.merk b{color:var(--ink);font-size:20px}
+.erg{padding:12px 20px 18px;display:none}
+.erg.an{display:block}
+.erg .gross{font-size:22px;font-weight:bold;margin:0 0 6px}
+.erg .gross.gut{color:var(--gruen-d)}.erg .gross.boese{color:#B43220}
+.erg .st{font-size:34px;letter-spacing:3px;color:#d5dbd5}.erg .st i{font-style:normal;color:var(--gelb)}
+.erg .kn{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.kette{font-size:15px;background:var(--blau-h);border-radius:12px;padding:8px 12px;margin-top:8px}
+table.buch{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+table.buch th,table.buch td{border:1.5px solid var(--ink);padding:6px 8px;text-align:left;vertical-align:top}
+table.buch th{background:var(--gruen-h)}
+.name{min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:18px;width:260px}
+.handy{position:absolute;right:12px;bottom:12px;width:170px;background:#1d2b24;border-radius:20px;padding:10px;color:#fff;display:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.handy.an{display:block}
+.handy .hz{font-size:12px;opacity:.8}.handy .hq{margin:4px 0 8px;font-size:17px}.handy .ht{font-size:12px;opacity:.8;margin-top:6px}
+.handy .hk{display:flex;gap:6px}.handy .hk button{flex:1;min-height:46px;border:0;border-radius:12px;background:#DDEFF8;color:#1d2b24;font-weight:bold;font-size:20px;cursor:pointer}
+.handy .hk button:disabled{opacity:.35}
+.hinweis{max-width:1060px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+@media print{.top,.hinweis,.nodruck{display:none!important}body{background:#fff;font-size:12pt}main{padding:0}.intro{box-shadow:none}}
+@media (max-width:640px){.pedal{width:120px;height:84px;font-size:20px}}
+</style></head><body>
+<header class="top"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3FA34D"/><rect x="7" y="7" width="50" height="50" rx="12" fill="#FCEFD0"/><path d="M13 40 A19 19 0 1 1 51 40" fill="#fff" stroke="#1d2b24" stroke-width="3.5" stroke-linecap="round"/><path d="M17 40 h4 M32 25 v4 M43 29 l-3 3 M21 29 l3 3 M47 40 h-4" stroke="#1d2b24" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="40" x2="43" y2="27" stroke="#E8553D" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#1d2b24"/><path d="M14 49 h36" stroke="#1E6B3E" stroke-width="3.5" stroke-linecap="round"/></svg><div><h1>Bremsweg-Challenge</h1><small>NT 10 · Rechnen, fahren, rechtzeitig bremsen</small></div><div class="sterne-ges"></div></header>
+<main></main>
+<p class="hinweis">Gerundete Werte wie im Heft: v und a<sub>B</sub> auf eine Stelle, μ trocken 0,8, nass 0,5, Schnee 0,2, Eis 0,1. Fortschritt bleibt auf diesem iPad.</p>
+<script>
+const LV=[{"titel": "Rote Ampel", "lage": "Die Ampel springt auf Rot. Dein Fuß ist schon auf der Bremse, sie wirkt sofort.", "kmh": 30, "strasse": "trocken", "mu": 0.8, "t": 0, "hind": "ampel", "hname": "Haltelinie", "was": "Bremsweg", "ziel": 4.4, "sr": 0, "sb": 4.4, "kette": "v = 30 : 3,6 ≈ 8,3 m/s · a<sub>B<\/sub> = 0,8 · 9,81 ≈ 7,8 m/s² · s<sub>B<\/sub> = 8,3² : (2 · 7,8) ≈ 4,4 m", "fehler": [[8.8, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [57.7, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>)."}, {"titel": "Zebrastreifen", "lage": "Eine Frau geht über den Zebrastreifen. Die Bremse wirkt sofort.", "kmh": 50, "strasse": "trocken", "mu": 0.8, "t": 0, "hind": "zebra", "hname": "Zebrastreifen", "was": "Bremsweg", "ziel": 12.4, "sr": 0, "sb": 12.4, "kette": "v = 50 : 3,6 ≈ 13,9 m/s · a<sub>B<\/sub> = 0,8 · 9,81 ≈ 7,8 m/s² · s<sub>B<\/sub> = 13,9² : (2 · 7,8) ≈ 12,4 m", "fehler": [[24.8, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [160.3, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>)."}, {"titel": "Regen", "lage": "Es regnet. Vor dir hält der Schulbus. Die Bremse wirkt sofort.", "kmh": 50, "strasse": "nass", "mu": 0.5, "t": 0, "hind": "bus", "hname": "Schulbus", "was": "Bremsweg", "ziel": 19.7, "sr": 0, "sb": 19.7, "kette": "v = 50 : 3,6 ≈ 13,9 m/s · a<sub>B<\/sub> = 0,5 · 9,81 ≈ 4,9 m/s² · s<sub>B<\/sub> = 13,9² : (2 · 4,9) ≈ 19,7 m", "fehler": [[39.4, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [255.1, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>)."}, {"titel": "Reh auf der Landstraße", "lage": "Ein Reh steht auf der Straße. Die Bremse wirkt sofort.", "kmh": 100, "strasse": "trocken", "mu": 0.8, "t": 0, "hind": "reh", "hname": "Reh", "was": "Bremsweg", "ziel": 49.5, "sr": 0, "sb": 49.5, "kette": "v = 100 : 3,6 ≈ 27,8 m/s · a<sub>B<\/sub> = 0,8 · 9,81 ≈ 7,8 m/s² · s<sub>B<\/sub> = 27,8² : (2 · 7,8) ≈ 49,5 m", "fehler": [[99.0, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [641.0, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>)."}, {"titel": "Der Ball", "lage": "Ein Ball rollt auf die Straße. Jetzt zählt auch deine Reaktionszeit: Wenn du tippst, erkennst du die Gefahr, gebremst wird 1 s später.", "kmh": 50, "strasse": "trocken", "mu": 0.8, "t": 1, "hind": "kind", "hname": "Kind mit Ball", "was": "Anhalteweg", "ziel": 26.3, "sr": 13.9, "sb": 12.4, "kette": "v = 50 : 3,6 ≈ 13,9 m/s · a<sub>B<\/sub> = 0,8 · 9,81 ≈ 7,8 m/s² · s<sub>B<\/sub> = 13,9² : (2 · 7,8) ≈ 12,4 m · s<sub>R<\/sub> = 13,9 · 1 = 13,9 m · Anhalteweg ≈ 26,3 m", "fehler": [[12.4, 0.3, "Das ist nur der Bremsweg. Der Reaktionsweg kommt noch dazu."], [38.7, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [174.2, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>). Reaktionsweg s<sub>R<\/sub> = v · 1 s dazuzählen."}, {"titel": "Schnee", "lage": "Schnee auf der Straße, ein Kind mit Schlitten. Reaktionszeit 1 s.", "kmh": 30, "strasse": "Schnee", "mu": 0.2, "t": 1, "hind": "kind", "hname": "Kind", "was": "Anhalteweg", "ziel": 25.5, "sr": 8.3, "sb": 17.2, "kette": "v = 30 : 3,6 ≈ 8,3 m/s · a<sub>B<\/sub> = 0,2 · 9,81 ≈ 2 m/s² · s<sub>B<\/sub> = 8,3² : (2 · 2) ≈ 17,2 m · s<sub>R<\/sub> = 8,3 · 1 = 8,3 m · Anhalteweg ≈ 25,5 m", "fehler": [[17.2, 0.3, "Das ist nur der Bremsweg. Der Reaktionsweg kommt noch dazu."], [42.7, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [233.3, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>). Reaktionsweg s<sub>R<\/sub> = v · 1 s dazuzählen."}, {"titel": "Stauende auf Eis", "lage": "Glatteis auf der Brücke, vorne steht ein Stau. Reaktionszeit 1 s.", "kmh": 72, "strasse": "Eis", "mu": 0.1, "t": 1, "hind": "stau", "hname": "Stauende", "was": "Anhalteweg", "ziel": 220.0, "sr": 20.0, "sb": 200.0, "kette": "v = 72 : 3,6 ≈ 20 m/s · a<sub>B<\/sub> = 0,1 · 9,81 ≈ 1 m/s² · s<sub>B<\/sub> = 20² : (2 · 1) ≈ 200 m · s<sub>R<\/sub> = 20 · 1 = 20 m · Anhalteweg ≈ 220 m", "fehler": [[200.0, 0.3, "Das ist nur der Bremsweg. Der Reaktionsweg kommt noch dazu."], [420.0, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [2612.0, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>). Reaktionsweg s<sub>R<\/sub> = v · 1 s dazuzählen."}, {"titel": "Kurz aufs Handy", "lage": "Regen, und du liest eine Nachricht: Du reagierst erst nach 2 s. Vorne ist eine Baustelle.", "kmh": 72, "strasse": "nass", "mu": 0.5, "t": 2, "hind": "bau", "hname": "Baustelle", "was": "Anhalteweg", "ziel": 80.8, "sr": 40.0, "sb": 40.8, "kette": "v = 72 : 3,6 ≈ 20 m/s · a<sub>B<\/sub> = 0,5 · 9,81 ≈ 4,9 m/s² · s<sub>B<\/sub> = 20² : (2 · 4,9) ≈ 40,8 m · s<sub>R<\/sub> = 20 · 2 = 40 m · Anhalteweg ≈ 80,8 m", "fehler": [[40.8, 0.3, "Das ist nur der Bremsweg. Der Reaktionsweg kommt noch dazu."], [121.6, 0.6, "Die 2 fehlt: Teile v² durch 2 · a<sub>B<\/sub>."], [569.0, 2, "Rechne mit m/s, nicht mit km/h."]], "tipp": "Erst v in m/s (km/h : 3,6), dann a<sub>B<\/sub> = μ · 9,81, dann s<sub>B<\/sub> = v² : (2 · a<sub>B<\/sub>). Reaktionsweg s<sub>R<\/sub> = v · 2 s dazuzählen."}], MU={"trocken": 0.8, "nass": 0.5, "Schnee": 0.2, "Eis": 0.1}, KEY='bew-challenge-v1';
+let D={st:{},best:{},calc:{},react:[],reflex:{},name:''};try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&q.st)D=Object.assign(D,q);if(!D.reflex)D.reflex={};}catch(e){}
+function sp(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+const $=s=>document.querySelector(s);
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function r1(x){return Math.round(x*10)/10;}
+function dz(x,s){s=s==null?1:s;const f=Math.pow(10,s);return String(Math.round(x*f)/f).replace('.',',');}
+function zahl(t){t=String(t).trim().replace(/\s/g,'').replace(',','.');if(t===''||isNaN(Number(t)))return null;return Number(t);}
+function sterne(n){let s='';for(let i=0;i<3;i++)s+=i<n?'<i>★</i>':'★';return s;}
+function gesamt(){let s=0;for(const k in D.st)s+=D.st[k];$('.sterne-ges').innerHTML='<span>★</span> '+s+' / '+(3*(LV.length+3));}
+function frei(n){if(n===0)return true;if(n===1)return D.react.length>0;if(n<=9)return !!(D.calc[n-2]&&D.best[n-2]!=null);return D.reflex[9]!=null;}
+// ---------------------------------------------------------------- Uebersicht
+function uebersicht(){
+  gesamt();const m=$('main');m.innerHTML='';window.scrollTo(0,0);
+  m.appendChild(h('div','intro','<h2>Bremsweg-Challenge</h2><p>Berechne zuerst, wie lang dein Auto zum Anhalten braucht. Dann fährst du in Zeitlupe los und trittst genau beim richtigen Abstand auf die Bremse. Schaffst du die Punktlandung?</p>'));
+  const r=h('div','raster');m.appendChild(r);
+  const alle=[{titel:'Reaktionstest',w:'Wie schnell reagierst du?'}].concat(LV.map(L=>({titel:L.titel,w:L.kmh+' km/h · '+L.strasse+(L.t?' · Reaktion '+L.t+' s':'')})),[{titel:REFLEX[9].titel,w:'Reflex-Test · 50 km/h · nass'},{titel:REFLEX[10].titel,w:'Reflex-Test mit Ablenkung'}]);
+  alle.forEach((L,i)=>{const b=h('button','lk','<span class="n">Level '+i+'</span><b>'+L.titel+'</b><span class="w">'+L.w+'</span><span class="st">'+sterne(D.st[i]||0)+'</span>');
+    b.type='button';b.disabled=!frei(i);b.onclick=()=>i===0?reaktion():(i<=LV.length?spiel(i-1):reflex(i));r.appendChild(b);});
+  const f=h('div','intro nodruck','<p><b>Fahrtenbuch:</b> Alle deine Rechnungen auf einen Blick, zum Abschreiben ins Heft.</p>');f.style.marginTop='18px';
+  const bb=h('button','btn gelb','Fahrtenbuch öffnen');bb.type='button';bb.onclick=buch;f.appendChild(bb);m.appendChild(f);
+}
+// ---------------------------------------------------------------- Zeichnen
+const W={};
+function hash(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function wetter(s){return {trocken:{himmel:['#9fd3f0','#e8f6fc'],gras:'#8cc56a',strasse:'#6c7275',rand:'#c9cdc8'},
+  nass:{himmel:['#8a9aa6','#cfd7dc'],gras:'#6e9e57',strasse:'#4b5154',rand:'#b2b8b4'},
+  Schnee:{himmel:['#c9d6e0','#f1f5f8'],gras:'#f4f7fa',strasse:'#8f989d',rand:'#e2e8ec'},
+  Eis:{himmel:['#cfe2ef','#f3f9fd'],gras:'#e6eef3',strasse:'#a9cadb',rand:'#d8e6ee'}}[s];}
+function setup(cv){const dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth;const hh=Math.round(Math.min(340,Math.max(230,w*0.38)));
+  cv.style.height=hh+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h:hh};}
+function auto(c,xf,yb,len,brems,rad,farbe){ // xf = vordere Stossstange, yb = Strassenhoehe der Raeder
+  const L=len,H=L*0.36,x0=xf-L;c.save();
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x0+L/2,yb+2,L*0.5,L*0.05,0,0,7);c.fill();
+  c.fillStyle=farbe||'#E8553D';c.strokeStyle='#1d2b24';c.lineWidth=Math.max(1.5,L/60);
+  c.beginPath();c.moveTo(x0+L*0.03,yb-H*0.25);c.lineTo(x0+L*0.02,yb-H*0.62);c.quadraticCurveTo(x0+L*0.06,yb-H*0.72,x0+L*0.2,yb-H*0.72);
+  c.lineTo(x0+L*0.32,yb-H*1.08);c.lineTo(x0+L*0.68,yb-H*1.08);c.lineTo(x0+L*0.82,yb-H*0.72);c.quadraticCurveTo(x0+L*0.98,yb-H*0.7,x0+L,yb-H*0.45);
+  c.lineTo(x0+L,yb-H*0.25);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#dff1fb';c.beginPath();c.moveTo(x0+L*0.36,yb-H*0.98);c.lineTo(x0+L*0.49,yb-H*0.98);c.lineTo(x0+L*0.49,yb-H*0.74);c.lineTo(x0+L*0.28,yb-H*0.74);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(x0+L*0.53,yb-H*0.98);c.lineTo(x0+L*0.66,yb-H*0.98);c.lineTo(x0+L*0.76,yb-H*0.74);c.lineTo(x0+L*0.53,yb-H*0.74);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#ffe27a';c.fillRect(xf-L*0.04,yb-H*0.58,L*0.035,H*0.14);
+  c.fillStyle=brems?'#ff2a12':'#8a1c10';c.fillRect(x0+L*0.005,yb-H*0.6,L*0.035,H*0.16);
+  if(brems){c.fillStyle='rgba(255,60,30,.35)';c.beginPath();c.arc(x0,yb-H*0.52,L*0.09,0,7);c.fill();}
+  [0.22,0.78].forEach(p=>{const cx=x0+L*p,r=L*0.1;c.fillStyle='#1d2b24';c.beginPath();c.arc(cx,yb-r,r,0,7);c.fill();
+    c.fillStyle='#bfc6c9';c.beginPath();c.arc(cx,yb-r,r*0.5,0,7);c.fill();c.strokeStyle='#1d2b24';c.lineWidth=Math.max(1,L/90);
+    c.beginPath();c.moveTo(cx+Math.cos(rad)*r*0.45,yb-r+Math.sin(rad)*r*0.45);c.lineTo(cx-Math.cos(rad)*r*0.45,yb-r-Math.sin(rad)*r*0.45);c.stroke();});
+  c.restore();}
+function figur(c,x,yb,s,farbe,kind){const k=kind?0.68:1;s*=k;c.save();c.strokeStyle='#1d2b24';c.lineWidth=Math.max(1.5,s/14);c.fillStyle=farbe;
+  c.beginPath();c.arc(x,yb-s*1.62,s*0.17,0,7);c.fillStyle='#f2c9a0';c.fill();c.stroke();
+  c.fillStyle=farbe;c.beginPath();c.roundRect?c.roundRect(x-s*0.17,yb-s*1.42,s*0.34,s*0.62,s*0.08):c.rect(x-s*0.17,yb-s*1.42,s*0.34,s*0.62);c.fill();c.stroke();
+  c.beginPath();c.moveTo(x-s*0.08,yb-s*0.8);c.lineTo(x-s*0.2,yb);c.moveTo(x+s*0.08,yb-s*0.8);c.lineTo(x+s*0.18,yb);c.stroke();c.restore();}
+function hindernis(c,typ,xs,top,bot,ppm,t){
+  const rh=bot-top;c.save();
+  if(typ==='ampel'){c.fillStyle='#fff';c.fillRect(xs,top+2,Math.max(4,0.5*ppm),rh-4);
+    c.fillStyle='#555';c.fillRect(xs+0.3*ppm,top-rh*1.9,5,rh*1.9);c.fillStyle='#1d2b24';c.fillRect(xs+0.3*ppm-9,top-rh*2.6,23,rh*0.95);
+    c.fillStyle='#ff3b22';c.beginPath();c.arc(xs+0.3*ppm+2.5,top-rh*2.45,7,0,7);c.fill();c.fillStyle='#444';c.beginPath();c.arc(xs+0.3*ppm+2.5,top-rh*2.12,7,0,7);c.fill();}
+  else if(typ==='zebra'){for(let i=0;i<5;i++){c.fillStyle='#fff';c.fillRect(xs+i*0.8*ppm,top+3,0.45*ppm,rh-6);}
+    figur(c,xs+2*ppm,top+rh*0.55,Math.max(26,1.1*ppm),'#7B5EA7',false);}
+  else if(typ==='kind'){figur(c,xs+0.6*ppm,top+rh*0.6,Math.max(26,1.1*ppm),'#2B7BB9',true);
+    c.fillStyle='#E9A91A';c.strokeStyle='#1d2b24';c.lineWidth=2;c.beginPath();c.arc(xs+0.2*ppm,top+rh*0.6-Math.max(5,0.17*ppm),Math.max(5,0.17*ppm),0,7);c.fill();c.stroke();}
+  else if(typ==='ball'){const r=Math.max(7,0.2*ppm);c.fillStyle='#E9A91A';c.strokeStyle='#1d2b24';c.lineWidth=2;c.beginPath();c.arc(xs+r,top+rh*0.55-r,r,0,7);c.fill();c.stroke();}
+  else if(typ==='reh'){const s=Math.max(30,1.4*ppm),x=xs+0.2*ppm,y=top+rh*0.55;c.fillStyle='#9a6235';c.strokeStyle='#1d2b24';c.lineWidth=2;
+    c.beginPath();c.ellipse(x+s*0.5,y-s*0.62,s*0.42,s*0.17,0,0,7);c.fill();c.stroke();
+    c.beginPath();c.moveTo(x+s*0.2,y-s*0.7);c.lineTo(x+s*0.05,y-s*1.1);c.lineTo(x+s*0.16,y-s*1.12);c.lineTo(x+s*0.3,y-s*0.72);c.fill();c.stroke();
+    c.beginPath();c.ellipse(x+s*0.07,y-s*1.14,s*0.1,s*0.06,0,0,7);c.fill();c.stroke();
+    [0.22,0.32,0.7,0.8].forEach(p=>{c.beginPath();c.moveTo(x+s*p,y-s*0.5);c.lineTo(x+s*p,y);c.stroke();});}
+  else if(typ==='bus'||typ==='stau'){const L=typ==='bus'?11*ppm:4.4*ppm,Hh=typ==='bus'?Math.max(40,2.6*ppm):Math.max(22,1.5*ppm),y=top+rh*0.62;
+    c.fillStyle=typ==='bus'?'#F4C430':'#7B9BB5';c.strokeStyle='#1d2b24';c.lineWidth=2;
+    c.beginPath();c.roundRect?c.roundRect(xs,y-Hh,L,Hh*0.88,6):c.rect(xs,y-Hh,L,Hh*0.88);c.fill();c.stroke();
+    c.fillStyle='#dff1fb';for(let i=0;i<(typ==='bus'?5:2);i++)c.fillRect(xs+L*(0.08+i*(typ==='bus'?0.18:0.42)),y-Hh*0.9,L*(typ==='bus'?0.13:0.3),Hh*0.32);
+    const an=Math.floor(t*2.5)%2===0;c.fillStyle=an?'#ffb000':'#8a6a20';c.fillRect(xs+1,y-Hh*0.45,6,8);
+    c.fillStyle='#1d2b24';[0.2,0.8].forEach(p=>{c.beginPath();c.arc(xs+L*p,y-Hh*0.12,Math.max(5,0.35*ppm),0,7);c.fill();});}
+  else if(typ==='bau'){const y=top+rh*0.6,b=Math.max(24,1.6*ppm);for(let i=0;i<6;i++){c.fillStyle=i%2?'#fff':'#E8553D';c.fillRect(xs+i*b/6,y-b*0.75,b/6,b*0.22);}
+    c.strokeStyle='#1d2b24';c.lineWidth=2;c.strokeRect(xs,y-b*0.75,b,b*0.22);c.beginPath();c.moveTo(xs+3,y-b*0.53);c.lineTo(xs+3,y);c.moveTo(xs+b-3,y-b*0.53);c.lineTo(xs+b-3,y);c.stroke();
+    c.fillStyle='#E8553D';c.beginPath();c.moveTo(xs+b+6,y);c.lineTo(xs+b+14,y-b*0.6);c.lineTo(xs+b+22,y);c.closePath();c.fill();c.stroke();}
+  c.restore();}
+function szene(G){ // G: {cv,strasse,pos,obs,hind,brems,rad,spuren,zeit,ppm,crash,shake,texte}
+  const {c,w,h:H}=G.dim,we=wetter(G.strasse),carX=w*0.24;const top=H*0.6,bot=H*0.82;
+  c.save();if(G.shake>0)c.translate((Math.random()-.5)*G.shake*14,(Math.random()-.5)*G.shake*8);
+  const g=c.createLinearGradient(0,0,0,top);g.addColorStop(0,we.himmel[0]);g.addColorStop(1,we.himmel[1]);c.fillStyle=g;c.fillRect(-20,-20,w+40,top+20);
+  const ppm=G.ppm,X=m=>carX+(m-G.pos)*ppm;
+  // Huegel (langsam)
+  c.fillStyle=G.strasse==='Schnee'||G.strasse==='Eis'?'#dfe8ee':'#b4d79c';c.beginPath();c.moveTo(-20,top);
+  const o1=G.pos*ppm*0.15;for(let x=-20;x<=w+20;x+=20){c.lineTo(x,top-30-18*Math.sin((x+o1)/90)-10*Math.sin((x+o1)/37));}c.lineTo(w+20,top);c.fill();
+  // Baeume und Haeuser (mittel)
+  const o2=G.pos*ppm*0.5,S=70;for(let i=Math.floor(o2/S)-1;i<(o2+w)/S+1;i++){const x=i*S-o2,r=hash(i);if(r<0.25)continue;
+    if(r<0.62){const hh=36+r*40;c.fillStyle='#7a5a3a';c.fillRect(x-3,top-hh*0.45,6,hh*0.45);c.fillStyle=G.strasse==='Schnee'||G.strasse==='Eis'?'#cfe0d6':(r<0.45?'#4f9a4a':'#3f8a55');
+      c.beginPath();c.arc(x,top-hh*0.6,hh*0.32,0,7);c.fill();}
+    else{const hw=40+r*20,hh=30+r*26;c.fillStyle=['#f2e3c6','#e6d3e8','#d8e7f2'][i%3];c.strokeStyle='#1d2b24';c.lineWidth=1.5;c.fillRect(x,top-hh,hw,hh);c.strokeRect(x,top-hh,hw,hh);
+      c.fillStyle='#c0543c';c.beginPath();c.moveTo(x-4,top-hh);c.lineTo(x+hw/2,top-hh-18);c.lineTo(x+hw+4,top-hh);c.fill();c.stroke();
+      c.fillStyle='#dff1fb';c.fillRect(x+8,top-hh+8,10,10);c.fillRect(x+hw-18,top-hh+8,10,10);}}
+  c.fillStyle=we.gras;c.fillRect(-20,top-6,w+40,6);c.fillRect(-20,bot,w+40,H-bot+20);
+  c.fillStyle=we.rand;c.fillRect(-20,top-2,w+40,4);
+  c.fillStyle=we.strasse;c.fillRect(-20,top,w+40,bot-top);
+  if(G.strasse==='Eis'){c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;for(let i=Math.floor(G.pos/6)-2;i<G.pos/6+w/ppm/6+2;i++){const x=X(i*6+hash(i)*4);c.beginPath();c.moveTo(x,top+6+hash(i+3)*(bot-top-12));c.lineTo(x+18,top+4+hash(i+5)*(bot-top-10));c.stroke();}}
+  if(G.strasse==='nass'){c.fillStyle='rgba(255,255,255,.08)';c.fillRect(-20,top+(bot-top)*0.55,w+40,(bot-top)*0.3);}
+  c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([3*ppm,2.5*ppm]);c.lineDashOffset=G.pos*ppm;c.beginPath();c.moveTo(-20,(top+bot)/2);c.lineTo(w+20,(top+bot)/2);c.stroke();c.setLineDash([]);
+  // Abstandspfosten vor dem Hindernis
+  if(G.obs!=null&&G.pfosten){c.font='bold 12px Verdana';c.textAlign='center';for(let d=10;d<=G.obs+5;d+=10){const x=X(G.obs-d);if(x<-30||x>w+30)continue;
+    c.fillStyle='#fff';c.fillRect(x-2,bot+2,4,14);c.fillStyle='#1d2b24';c.fillText(d+' m',x,bot+30);}}
+  // Spuren: gelb Reaktion, koralle Bremsen
+  if(G.spur){const sp=G.spur;if(sp.r0!=null){const a=X(sp.r0),b=X(Math.min(G.pos,sp.b0??G.pos));c.fillStyle='rgba(233,169,26,.55)';c.fillRect(a,bot-10,Math.max(0,b-a),8);}
+    if(sp.b0!=null){const a=X(sp.b0),b=X(G.pos);c.fillStyle='rgba(232,85,61,.6)';c.fillRect(a,bot-10,Math.max(0,b-a),8);
+      c.strokeStyle='rgba(20,20,20,.45)';c.lineWidth=3;c.beginPath();c.moveTo(a-G.len*0.22,bot-13);c.lineTo(b-G.len*0.22,bot-13);c.stroke();}}
+  if(G.obs!=null&&G.hind)hindernis(c,G.hind,X(G.obs),top,bot,ppm,G.zeit);
+  auto(c,carX,top+(bot-top)*0.72,G.len,G.brems,G.rad,'#E8553D');
+  // Wetter
+  if(G.strasse==='nass'){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;for(let i=0;i<70;i++){const x=(hash(i)*w+G.zeit*240+i*13)%(w+40)-20,y=(hash(i+9)*H+G.zeit*520)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y+14);c.stroke();}}
+  if(G.strasse==='Schnee'){c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<60;i++){const x=(hash(i)*w+Math.sin(G.zeit+i)*12+w)%w,y=(hash(i+4)*H+G.zeit*45)%H;c.beginPath();c.arc(x,y,2+hash(i+2)*2,0,7);c.fill();}}
+  c.restore();
+  // Anzeigen
+  c.save();c.font='bold 16px Verdana';c.textAlign='left';c.fillStyle='rgba(255,255,255,.9)';c.strokeStyle='#1d2b24';c.lineWidth=2;
+  const tx=G.texte||{};if(tx.tacho){const tw=c.measureText(tx.tacho).width+20;c.beginPath();c.roundRect?c.roundRect(10,10,tw,30,10):c.rect(10,10,tw,30);c.fill();c.stroke();c.fillStyle='#1d2b24';c.fillText(tx.tacho,20,31);}
+  if(tx.lupe){c.textAlign='right';c.font='bold 13px Verdana';c.fillStyle='#1E6B3E';c.fillText(tx.lupe,w-12,28);}
+  if(tx.gross){c.textAlign='center';c.font='900 '+Math.round(Math.min(46,w/16))+'px "Arial Black",Arial';c.lineWidth=6;c.strokeStyle='#fff';c.strokeText(tx.gross,w/2,Math.max(54,H*0.2));c.fillStyle=tx.farbe||'#1d2b24';c.fillText(tx.gross,w/2,Math.max(54,H*0.2));}
+  if(tx.klein){c.textAlign='center';c.font='bold 15px Verdana';c.lineWidth=4;c.strokeStyle='#fff';c.strokeText(tx.klein,w/2,Math.max(80,H*0.2+28));c.fillStyle='#1d2b24';c.fillText(tx.klein,w/2,Math.max(80,H*0.2+28));}
+  c.restore();
+  if(G.crash>0){c.fillStyle='rgba(232,85,61,'+(0.35*G.crash)+')';c.fillRect(0,0,w,H);}
+}
+// ---------------------------------------------------------------- Fahrt (gemeinsam fuer Level 0 und 1-8)
+function fahrt(box,opt,fertig){
+  // opt: {kmh,strasse,t,ziel,hind,zeitlupe,reaktionstest}
+  const cv=box.querySelector('canvas'),ped=box.querySelector('.pedal'),los=box.querySelector('.los');
+  const v=r1(opt.kmh/3.6),a=r1(MU[opt.strasse]*9.81);let dim=setup(cv);
+  const vis=Math.min(85,Math.max(26,opt.ziel*2.1));let ppm=(dim.w*0.7)/vis;const len=Math.min(140,Math.max(62,4.5*ppm));
+  const f=opt.reaktionstest?1:Math.min(1,7/v);
+  const start=opt.reaktionstest?0:opt.ziel+Math.max(22,Math.min(opt.ziel*0.55,40));const fB=Math.max(f,(v/a)/3);
+  let S={phase:'bereit',pos:0,obs:opt.reaktionstest?null:start,v:v,zeit:0,rad:0,spur:null,crash:0,shake:0,tap:null,tR:0,erschein:0,obsZeit:0};
+  const G=()=>({dim,strasse:opt.strasse,pos:S.pos,obs:S.obs,hind:opt.hind,brems:S.phase==='brems'||S.phase==='ende'&&!S.crashed,rad:S.rad,spur:S.spur,zeit:S.zeit,ppm,len,
+    crash:S.crash,shake:S.shake,pfosten:!opt.reaktionstest,texte:S.texte});
+  function txt(){const t={tacho:Math.round(S.v*3.6)+' km/h'};if(f<0.95&&S.phase!=='bereit')t.lupe='Zeitlupe';
+    if(S.phase==='bereit')t.gross=opt.reaktionstest?'Bereit?':'Tippe auf Losfahren';
+    else if(S.phase==='count'){t.gross=String(Math.max(1,3-Math.floor(S.zeit/0.5)));}
+    else if(S.phase==='fahrt'&&!opt.reaktionstest){t.gross='noch '+dz(Math.max(0,S.obs-S.pos))+' m';t.klein='Bremse bei '+dz(opt.ziel)+' m';}
+    else if(S.phase==='fahrt'&&opt.reaktionstest){}
+    else if(S.phase==='reakt'){t.gross='Reaktion …';t.farbe='#B07A00';}
+    else if(S.phase==='brems'){t.gross='Bremsen!';t.farbe='#B43220';}
+    else if(S.phase==='ende')t.gross=S.crashed?'Zu spät!':'Steht!',t.farbe=S.crashed?'#B43220':'#1E6B3E';
+    S.texte=t;}
+  txt();szene(G());
+  let last=null,raf=0;
+  function schritt(ts){if(last==null)last=ts;const dt=Math.min(0.05,(ts-last)/1000);last=ts;
+    const sim=S.phase==='count'?dt:dt*(S.phase==='brems'&&!opt.reaktionstest?fB:f);S.zeit+=dt;
+    if(S.phase==='count'){if(S.zeit>=1.5){S.phase='fahrt';S.zeit=0;if(opt.reaktionstest)S.erschein=opt.ablenkung?3+Math.random()*3:1.5+Math.random()*2.5;if(opt.start)opt.start();}}
+    else if(S.phase==='fahrt'){S.pos+=S.v*sim;
+      if(opt.reaktionstest){S.obsZeit+=dt;if(S.obs==null&&S.obsZeit>=S.erschein){S.obs=S.pos+(opt.abstand||30);S.tObs=performance.now();}
+        if(S.obs!=null&&performance.now()-S.tObs>3000){ende(true);}}
+      if(S.obs!=null&&S.pos>=S.obs-0.05){S.pos=S.obs;ende(true);} }
+    else if(S.phase==='reakt'){S.tR+=sim;S.pos+=S.v*sim;if(S.tR>=opt.t){S.phase='brems';S.spur.b0=S.pos;}if(S.pos>=S.obs){S.pos=S.obs;ende(true);} }
+    else if(S.phase==='brems'){const nv=Math.max(0,S.v-a*sim);S.pos+=(S.v+nv)/2*sim;S.v=nv;if(S.pos>=S.obs){S.pos=S.obs;ende(true);}else if(S.v<=0){ende(false);} }
+    if(S.crash>0)S.crash=Math.max(0,S.crash-dt*1.5);if(S.shake>0)S.shake=Math.max(0,S.shake-dt*2);
+    S.rad+=S.v*sim/(0.33)*1.0;txt();szene(G());
+    if(S.phase!=='ende'||S.crash>0||S.shake>0)raf=requestAnimationFrame(schritt);}
+  function ende(crash){if(S.phase==='ende')return;if(opt.stopp)opt.stopp();const vAuf=S.v;S.crashed=crash;S.phase='ende';ped.disabled=true;
+    if(crash){S.crash=1;S.shake=1;}txt();
+    setTimeout(()=>{los.disabled=false;los.textContent='Nochmal fahren';fertig({crash,vAuf,tap:S.tap,gap:crash?null:S.obs-S.pos,reakt:S.reaktZeit,obs:S.obs});},crash?700:300);}
+  function bremse(){if(S.phase!=='fahrt')return;ped.classList.add('tritt');setTimeout(()=>ped.classList.remove('tritt'),160);
+    if(opt.reaktionstest){if(S.obs==null){if(opt.stopp)opt.stopp();S.texte={gross:'Zu früh!',farbe:'#B43220'};S.phase='ende';cancelAnimationFrame(raf);szene(G());ped.disabled=true;
+        setTimeout(()=>{los.disabled=false;los.textContent='Nochmal';fertig({frueh:true});},500);return;}
+      if(opt.stopp)opt.stopp();S.reaktZeit=(performance.now()-S.tObs)/1000;S.tap=S.obs-S.pos;S.spur={r0:S.pos-S.v*S.reaktZeit,b0:S.pos};S.phase='brems';return;}
+    S.tap=S.obs-S.pos;S.spur={r0:opt.t?S.pos:null,b0:opt.t?null:S.pos};S.phase=opt.t?'reakt':'brems';S.tR=0;}
+  ped.onpointerdown=e=>{e.preventDefault();bremse();};
+  box._key=e=>{if((e.code==='Space'||e.key==='Enter')&&S.phase==='fahrt'){e.preventDefault();bremse();}};
+  los.onclick=()=>{los.disabled=true;ped.disabled=false;S=Object.assign(S,{phase:'count',pos:0,obs:opt.reaktionstest?null:start,v:v,zeit:0,spur:null,crash:0,shake:0,tap:null,crashed:false,obsZeit:0});
+    box.querySelector('.erg').classList.remove('an');last=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(schritt);};
+  window.onresize=()=>{dim=setup(cv);ppm=(dim.w*0.7)/vis;szene(G());};
+}
+document.addEventListener('keydown',e=>{const b=document.querySelector('.karte');if(b&&b._key)b._key(e);});
+function steuerHTML(merk){return '<div class="buehne"><canvas aria-label="Straße mit Auto"></canvas></div><div class="steuer"><button type="button" class="btn prim los">Losfahren</button>'
+  +'<button type="button" class="pedal" disabled aria-label="Bremse">BREMSE</button><span class="merk">'+merk+'</span></div><div class="erg" aria-live="polite"></div>';}
+function kopf(nr,titel,lage,chips){return '<div class="kkopf"><div style="flex:1;min-width:260px"><div class="merk">Level '+nr+'</div><h2>'+titel+'</h2><p>'+lage+'</p><div class="chips">'
+  +chips.map(c=>'<span class="chip">'+c+'</span>').join('')+'</div></div><button type="button" class="btn zurueck">Übersicht</button></div>';}
+// ---------------------------------------------------------------- Level 0: Reaktionstest
+function reaktion(){
+  const m=$('main');m.innerHTML='';window.scrollTo(0,0);const k=h('section','karte');m.appendChild(k);
+  k.innerHTML=kopf(0,'Reaktionstest','Du fährst 50 km/h. Irgendwann rollt ein Ball auf die Straße. Tritt so schnell wie möglich auf die Bremse!',['50 km/h','trocken','echte Zeit, keine Zeitlupe'])
+    +'<div class="schritt"><h3><span class="k">1</span>Fahren und reagieren</h3></div>'+steuerHTML('Tippe erst, wenn der Ball da ist.')
+    +'<div class="schritt zu" id="s2"><h3><span class="k">2</span>Rechnen</h3><p id="r-frage"></p><div class="zz"><input inputmode="decimal" autocomplete="off" aria-label="Reaktionsweg in m"><span>m</span>'
+    +'<button type="button" class="btn prim pr">Prüfen</button></div><p class="fb"></p></div>';
+  k.querySelector('.zurueck').onclick=uebersicht;let tR=null,f=0;
+  fahrt(k,{kmh:50,strasse:'trocken',t:0,ziel:30,hind:'ball',reaktionstest:true},R=>{
+    const e=k.querySelector('.erg');e.classList.add('an');
+    if(R.frueh){e.innerHTML='<p class="gross boese">Zu früh gebremst!</p><p>Warte, bis der Ball wirklich auf der Straße ist.</p>';return;}
+    if(R.reakt==null){e.innerHTML='<p class="gross boese">Nicht reagiert!</p><p>Versuche es noch einmal.</p>';return;}
+    tR=Math.round(R.reakt*10)/10;D.react.push(R.reakt);sp();const sr=r1(13.9*R.reakt);
+    e.innerHTML='<p class="gross '+(R.crash?'boese':'gut')+'">Deine Reaktionszeit: '+dz(R.reakt,2)+' s</p>'
+      +'<p>In dieser Zeit fährt das Auto ungebremst etwa <b>'+dz(sr)+' m</b> weiter. '+(R.crash?'Das Auto erreicht den Ball.':'Das Auto steht vor dem Ball.')+'</p>'
+      +'<p class="merk">Im echten Verkehr rechnet man mit <b>1 s</b>, weil niemand mit der Gefahr rechnet. Hier warst du vorbereitet.</p>';
+    const s2=k.querySelector('#s2');s2.classList.remove('zu');k.querySelector('#r-frage').innerHTML='Deine Reaktionszeit gerundet: <b>'+dz(tR)+' s</b>. Berechne deinen Reaktionsweg bei 13,9 m/s.';
+    const inp=s2.querySelector('input'),fb=s2.querySelector('.fb');inp.value='';inp.disabled=false;s2.querySelector('.pr').disabled=false;f=0;fb.className='fb';});
+  const s2=k.querySelector('#s2'),inp=s2.querySelector('input'),fb=s2.querySelector('.fb'),pr=s2.querySelector('.pr');
+  pr.onclick=()=>{const x=zahl(inp.value);if(x===null){fb.className='fb tipp';fb.textContent='Bitte eine Zahl eintragen.';return;}const soll=r1(13.9*tR);
+    if(Math.abs(x-soll)<=0.15){fb.className='fb gut';fb.innerHTML='Richtig: 13,9 m/s · '+dz(tR)+' s ≈ '+dz(soll)+' m. Level 1 ist frei.';ok();return;}
+    f++;if(f>=3){fb.className='fb loes';fb.innerHTML='Lösung: 13,9 m/s · '+dz(tR)+' s ≈ '+dz(soll)+' m';ok();return;}
+    fb.className='fb schlecht';fb.innerHTML='Noch nicht. Reaktionsweg = Geschwindigkeit · Reaktionszeit. Fehlversuch '+f+' von 3.';};
+  inp.onkeydown=e=>{if(e.key==='Enter')pr.click();};
+  function ok(){inp.disabled=true;pr.disabled=true;D.st[0]=3;D.calc[-1]=true;sp();gesamt();
+    const e=k.querySelector('.erg');if(!e.querySelector('.weiter')){const b=h('button','btn gelb weiter','Weiter zu Level 1');b.type='button';b.onclick=()=>spiel(0);e.appendChild(b);}}
+}
+// ---------------------------------------------------------------- Level 1-8
+function spiel(i){
+  const L=LV[i],nr=i+1;const m=$('main');m.innerHTML='';window.scrollTo(0,0);const k=h('section','karte');m.appendChild(k);
+  k.innerHTML=kopf(nr,L.titel,L.lage,[L.kmh+' km/h',L.strasse+' (μ = '+String(L.mu).replace('.',',')+')',L.t?'Reaktionszeit '+L.t+' s':'Bremse wirkt sofort'])
+    +'<div class="schritt" id="s1"><h3><span class="k">1</span>Berechne den '+L.was+'</h3><div class="zz"><input inputmode="decimal" autocomplete="off" aria-label="'+L.was+' in m"><span>m</span>'
+    +'<button type="button" class="btn prim pr">Prüfen</button><button type="button" class="btn tp">Tipp</button></div><p class="fb"></p></div>'
+    +'<div class="schritt zu" id="s2"><h3><span class="k">2</span>Fahren: Tritt auf die Bremse, wenn der Zähler <span id="zw">deinen Wert</span> zeigt</h3></div>'
+    +'<div class="zu" id="fz">'+steuerHTML('Bremse bei <b id="mw">?</b>')+'</div>';
+  k.querySelector('.zurueck').onclick=uebersicht;
+  const s1=k.querySelector('#s1'),inp=s1.querySelector('input'),fb=s1.querySelector('.fb'),pr=s1.querySelector('.pr');let f=0;
+  function frei2(lsg){inp.disabled=true;pr.disabled=true;D.calc[i]=true;sp();k.querySelector('#s2').classList.remove('zu');const fz=k.querySelector('#fz');fz.classList.remove('zu');
+    k.querySelector('#mw').textContent=dz(L.ziel)+' m';k.querySelector('#zw').textContent=dz(L.ziel)+' m';
+    fb.insertAdjacentHTML('afterend','<div class="kette">'+L.kette+'</div>');}
+  pr.onclick=()=>{const x=zahl(inp.value);if(x===null){fb.className='fb tipp';fb.textContent='Bitte eine Zahl eintragen (Komma ist erlaubt).';return;}
+    if(Math.abs(x-L.ziel)<=Math.max(0.4,L.ziel*0.01)){fb.className='fb gut';fb.textContent='Richtig! Jetzt fahren.';frei2();return;}
+    let t=null;for(const fe of L.fehler){if(Math.abs(x-fe[0])<=fe[1]){t=fe[2];break;}}
+    f++;if(f>=3){fb.className='fb loes';fb.innerHTML='Lösung: '+dz(L.ziel)+' m';inp.value=dz(L.ziel);frei2();return;}
+    fb.className='fb schlecht';fb.innerHTML=(t||(x>L.ziel?'Zu groß.':'Zu klein.')+' Prüfe deine Rechnung.')+' Fehlversuch '+f+' von 3.';};
+  inp.onkeydown=e=>{if(e.key==='Enter')pr.click();};
+  s1.querySelector('.tp').onclick=()=>{fb.className='fb tipp';fb.innerHTML=L.tipp;};
+  if(D.calc[i]){inp.value=dz(L.ziel);fb.className='fb gut';fb.textContent='Schon gerechnet.';frei2();}
+  fahrt(k,{kmh:L.kmh,strasse:L.strasse,t:L.t,ziel:L.ziel,hind:L.hind},R=>{
+    const e=k.querySelector('.erg');e.classList.add('an');let n,html;
+    if(R.tap==null){n=0;html='<p class="gross boese">Nicht gebremst!</p><p>Tippe auf die Bremse, wenn der Zähler '+dz(L.ziel)+' m zeigt.</p>';}
+    else if(R.crash){n=0;html='<p class="gross boese">Zu spät gebremst!</p><p>Du hast bei <b>'+dz(R.tap)+' m</b> gebremst, gebraucht hättest du <b>'+dz(L.ziel)+' m</b>. '
+      +'Am Hindernis fuhr das Auto noch etwa <b>'+Math.round(R.vAuf*3.6)+' km/h</b>.</p>';}
+    else{const g=R.gap;n=g<=1.5?3:(g<=4?2:1);
+      html='<p class="gross gut">'+(n===3?'Punktlandung!':(n===2?'Gut gebremst!':'Sicher, aber viel zu früh.'))+'</p><p>Du hast bei <b>'+dz(R.tap)+' m</b> gebremst. Das Auto steht <b>'
+      +dz(g)+' m</b> vor dem Hindernis ('+L.hname+').'+(n===1?' Mit deiner Rechnung geht es genauer.':'')+'</p>';}
+    html='<div class="st">'+sterne(n)+'</div>'+html;
+    const alt=D.best[i];if(alt==null||n>(D.st[nr]||0)||(n===(D.st[nr]||0)&&R.gap!=null&&(alt==null||alt<0||R.gap<alt))){D.best[i]=R.gap==null?-1:R.gap;}
+    D.st[nr]=Math.max(D.st[nr]||0,n);sp();gesamt();e.innerHTML=html;
+    const kn=h('div','kn');const nb=h('button','btn gelb',i+1<LV.length?'Nächstes Level':'Weiter zum Reflex-Test');nb.type='button';nb.onclick=()=>i+1<LV.length?spiel(i+1):reflex(9);
+    const ub=h('button','btn','Übersicht');ub.type='button';ub.onclick=uebersicht;kn.appendChild(nb);kn.appendChild(ub);e.appendChild(kn);});
+}
+// ---------------------------------------------------------------- Level 9 und 10: Reflexe
+const REFLEX={9:{titel:'Überraschung im Regen',lage:'Du fährst 50 km/h auf nasser Straße. Irgendwann tritt plötzlich ein Kind auf die Straße. Keine Zeitlupe, keine Warnung: Nur dein Reflex zählt.',
+  kmh:50,strasse:'nass',abstand:36,hind:'kind'},
+ 10:{titel:'Mit Handy',lage:'Du fährst 50 km/h. Auf dem Handy kommen Nachrichten: Tippe immer die Zahl an, die oben steht. Irgendwann rollt ein Ball auf die Straße.',
+  kmh:50,strasse:'trocken',abstand:30,hind:'ball',ablenkung:true}};
+function fz(t){return t==null?'noch offen':(t<0?'nicht reagiert':dz(t,2)+' s');}
+function reflex(nr){
+  const C=REFLEX[nr];const m=$('main');m.innerHTML='';window.scrollTo(0,0);const k=h('section','karte');m.appendChild(k);
+  k.innerHTML=kopf(nr,C.titel,C.lage,[C.kmh+' km/h',C.strasse,'echte Zeit, keine Zeitlupe'])+steuerHTML(C.ablenkung?'Handy antippen, Straße im Blick behalten.':'Schau auf die Straße.');
+  k.querySelector('.zurueck').onclick=uebersicht;
+  let handy=null,tick=0,treffer=0;
+  if(C.ablenkung){handy=h('div','handy','<div class="hz">Neue Nachricht</div><p class="hq"></p><div class="hk"></div><div class="ht">0 beantwortet</div>');k.querySelector('.buehne').appendChild(handy);}
+  function neueFrage(){const soll=1+Math.floor(Math.random()*9);let zs=[soll];while(zs.length<3){const x=1+Math.floor(Math.random()*9);if(!zs.includes(x))zs.push(x);}
+    zs.sort(()=>Math.random()-.5);handy.querySelector('.hq').innerHTML='Tippe die <b>'+soll+'</b>';const hk=handy.querySelector('.hk');hk.innerHTML='';
+    zs.forEach(x=>{const b=h('button',null,String(x));b.type='button';b.onpointerdown=e=>{e.preventDefault();if(x===soll){treffer++;handy.querySelector('.ht').textContent=treffer+' beantwortet';neueFrage();}else{b.disabled=true;}};hk.appendChild(b);});}
+  const opt={kmh:C.kmh,strasse:C.strasse,t:0,ziel:C.abstand,abstand:C.abstand,hind:C.hind,reaktionstest:true,ablenkung:!!C.ablenkung,
+    start:()=>{if(handy){treffer=0;handy.querySelector('.ht').textContent='0 beantwortet';handy.classList.add('an');neueFrage();clearInterval(tick);tick=setInterval(neueFrage,2200);}},
+    stopp:()=>{if(handy){clearInterval(tick);handy.classList.remove('an');}}};
+  fahrt(k,opt,R=>{
+    const e=k.querySelector('.erg');e.classList.add('an');let html,n=0;
+    if(R.frueh){e.innerHTML='<p class="gross boese">Zu früh gebremst!</p><p>Bremse erst, wenn wirklich etwas auf der Straße ist.</p>';return;}
+    if(R.reakt==null){html='<p class="gross boese">Nicht reagiert!</p><p>Das Hindernis war 3 Sekunden lang zu sehen.</p>';D.reflex[nr]=D.reflex[nr]??-1;}
+    else{const t=R.reakt,sr=r1(13.9*t);n=R.crash?0:(t<=0.8?3:(t<=1.2?2:1));
+      if(D.reflex[nr]==null||D.reflex[nr]<0||t<D.reflex[nr])D.reflex[nr]=t;
+      html='<p class="gross '+(R.crash?'boese':'gut')+'">'+(R.crash?'Zu spät!':'Rechtzeitig gestanden!')+' Reaktionszeit '+dz(t,2)+' s</p>'
+        +'<p>Bis du gebremst hast, fuhr das Auto <b>'+dz(sr)+' m</b> ungebremst weiter.'+(R.crash?' Am Hindernis fuhr es noch etwa <b>'+Math.round(R.vAuf*3.6)+' km/h</b>.':'')+'</p>';
+      if(C.ablenkung){const ohne=D.react.length?D.react.reduce((s,x)=>s+x,0)/D.react.length:null;
+        html+=ohne!=null?'<p>Ohne Handy (Level 0) hast du im Mittel <b>'+dz(ohne,2)+' s</b> gebraucht. Mit Handy <b>'+dz(t,2)+' s</b>: '
+          +(t>ohne?'Das sind etwa <b>'+dz(13.9*(t-ohne))+' m</b> mehr, die du blind fährst.':'Diesmal warst du trotzdem schnell. Im echten Verkehr dauert es mit Handy meist viel länger.')+'</p>':'';}
+      else html+='<p class="merk">Auf nasser Straße ist der Bremsweg 19,7 m. Bei 36 m Abstand bleiben dir nur etwa 1,2 s zum Reagieren.</p>';}
+    D.st[nr]=Math.max(D.st[nr]||0,n);sp();gesamt();e.innerHTML='<div class="st">'+sterne(n)+'</div>'+html;
+    const kn=h('div','kn');const nb=h('button','btn gelb',nr===9?'Weiter zu Level 10':'Zum Fahrtenbuch');nb.type='button';nb.onclick=()=>nr===9?reflex(10):buch();
+    const ub=h('button','btn','Übersicht');ub.type='button';ub.onclick=uebersicht;kn.appendChild(nb);kn.appendChild(ub);e.appendChild(kn);});
+}
+// ---------------------------------------------------------------- Fahrtenbuch
+function buch(){
+  const m=$('main');m.innerHTML='';window.scrollTo(0,0);const k=h('section','intro');m.appendChild(k);
+  let rows='';LV.forEach((L,i)=>{const b=D.best[i];rows+='<tr><td>'+(i+1)+' '+L.titel+'</td><td>'+L.kmh+' km/h, '+L.strasse+(L.t?', '+L.t+' s':'')+'</td><td>'+(D.calc[i]?L.kette:'noch offen')+'</td>'
+    +'<td>'+(b==null?'':(b<0?'Aufprall':dz(b)+' m'))+'</td><td>'+sterne(D.st[i+1]||0)+'</td></tr>';});
+  const rz=D.react.length?dz(D.react.reduce((s,x)=>s+x,0)/D.react.length,2)+' s (Mittel aus '+D.react.length+' Versuchen)':'noch nicht gemessen';
+  k.innerHTML='<h2>Mein Fahrtenbuch</h2><p>Name: <input class="name" aria-label="Name" value="'+(D.name||'').replace(/"/g,'&quot;')+'"></p>'
+    +'<p>Meine Reaktionszeit im Test: <b>'+rz+'</b></p><p>Überraschung im Regen: <b>'+fz(D.reflex[9])+'</b> · mit Handy: <b>'+fz(D.reflex[10])+'</b></p><table class="buch"><tr><th>Level</th><th>Situation</th><th>Rechnung</th><th>Halteabstand</th><th>Sterne</th></tr>'+rows+'</table>'
+    +'<p><b>Ins Heft:</b> Schreibe die Rechnungen von zwei Levels ausführlich ab, eines davon mit Reaktionszeit.</p>';
+  k.querySelector('.name').oninput=e=>{D.name=e.target.value;sp();};
+  const kn=h('div','kn nodruck');kn.style.cssText='display:flex;gap:10px;flex-wrap:wrap';const p=h('button','btn gelb','Drucken / als PDF');p.type='button';p.onclick=()=>window.print();
+  const u=h('button','btn','Übersicht');u.type='button';u.onclick=uebersicht;const r=h('button','btn','Alles zurücksetzen');r.type='button';
+  r.onclick=()=>{if(r.dataset.sicher){D={st:{},best:{},calc:{},react:[],reflex:{},name:''};sp();uebersicht();}else{r.dataset.sicher='1';r.textContent='Wirklich? Nochmal tippen';}};
+  kn.appendChild(p);kn.appendChild(u);kn.appendChild(r);k.appendChild(kn);gesamt();
+}
+uebersicht();
+</script>
+</body></html>
