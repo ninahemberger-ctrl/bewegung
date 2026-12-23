@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo-Rechner · NT 10</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--koralle-h:#FBE0DA;--blau-h:#DDEFF8;--lila:#7B5EA7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink);padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg.logo{width:44px;height:44px;flex:none}
+.top h1{font-family:"Arial Black",Arial,sans-serif;font-size:22px;margin:0;line-height:1.1}
+.top small{display:block;color:var(--muted);font-size:13px;font-family:Verdana,Arial,sans-serif}
+.schritte{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.schritt{min-height:44px;min-width:44px;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:4px 14px;font-weight:bold;font-size:15px;cursor:pointer}
+.schritt.akt{background:var(--ink);color:#fff}.schritt.fertig{background:var(--gruen);color:#fff;border-color:var(--gruen-d)}
+.schritt:disabled{opacity:.45;cursor:default}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+.karte{background:#fff;border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.kkopf{background:var(--gruen-h);border-bottom:2px solid var(--ink);padding:14px 20px}
+.kkopf .nr{font-size:13px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;color:var(--gruen-d)}
+.kkopf h2{font-family:"Arial Black",Arial,sans-serif;font-size:28px;margin:2px 0 4px;line-height:1.1}
+.kkopf p{margin:0;color:var(--muted)}
+.buehne{position:relative;background:#FBFDF8;border-bottom:2px solid var(--ink);padding:12px 16px}
+.buehne svg{display:block;width:100%;height:auto;max-height:52vh;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn{min-height:50px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 18px;font-weight:bold;cursor:pointer}
+.btn.haupt{background:var(--koralle);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.haupt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.weiter{background:var(--gruen);color:#fff}
+.btn.klein{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.an{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.45}
+.aufgaben{padding:16px 20px 20px;display:grid;gap:14px}
+.aufgabe{border:2px solid var(--ink);border-radius:16px;padding:12px 16px;background:#fff}
+.aufgabe.zu{opacity:.4;pointer-events:none}
+.aufgabe.ok{border-color:var(--gruen-d);background:#f4fbf2}
+.aufgabe .fr{font-weight:bold;margin:0 0 8px;display:flex;gap:10px;align-items:flex-start}
+.aufgabe .fr .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gruen);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.opts{display:grid;gap:8px}
+.opts.bilder{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.opt{text-align:left;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px;cursor:pointer;font-size:17px;line-height:1.35}
+.opt svg{width:100%;height:auto;display:block}
+.opt.falsch{background:var(--koralle-h);border-color:var(--koralle)}
+.opt.richtig{background:var(--gruen-h);border-color:var(--gruen-d);font-weight:bold}
+.zahlzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zahlzeile input{width:150px;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:20px;text-align:right;background:#fffdf5}
+.zahlzeile .einh{font-weight:bold;font-size:19px;min-width:40px}
+.fb{margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:16px}
+.fb.gut{background:var(--gruen-h)}.fb.schlecht{background:var(--koralle-h)}.fb.loes{background:var(--gelb-h)}.fb.tipp{background:var(--blau-h)}
+.fb:empty{display:none}
+.versuche{font-size:13px;color:var(--muted);margin-top:4px}
+.fuss{display:flex;justify-content:flex-end;padding:0 20px 20px}
+.ende{padding:22px;display:grid;gap:14px}
+.ende h2{font-family:"Arial Black",Arial,sans-serif;font-size:32px;margin:0}
+.ende ol{margin:0;padding-left:24px}.ende li{margin:6px 0}
+.auftrag{background:var(--gelb-h);border:2px solid var(--ink);border-radius:16px;padding:12px 16px}
+.hinweis-ip{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+.tab{border-collapse:collapse;font-size:17px;background:#fff;margin:6px auto}
+.tab th,.tab td{border:2px solid var(--ink);padding:6px 12px;text-align:center}
+.tab th{background:var(--gruen-h)}
+.tab input{width:90px;min-height:46px;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font-size:18px;text-align:right;background:#fffdf5}
+.formelkarte{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 16px;font-weight:bold;margin:4px 6px 4px 0}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.reihe .lab{font-weight:bold;font-size:15px;min-width:120px}
+input[type=range]{width:min(420px,100%);height:44px;accent-color:var(--koralle)}
+.anzeige{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.anzeige div{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
+.anzeige b{font-size:19px}
+.ergebnis{margin-top:10px;padding:10px 14px;border-radius:14px;font-weight:bold;font-size:18px;border:2px solid var(--ink)}
+.ergebnis.gut{background:var(--gruen-h)}.ergebnis.schlecht{background:var(--koralle-h)}
+.flash{animation:fl .6s ease}@keyframes fl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(max-width:640px){.kkopf h2{font-size:23px}.schritte{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header class="top"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3FA34D"/><rect x="7" y="7" width="50" height="50" rx="12" fill="#FCEFD0"/><path d="M13 40 A19 19 0 1 1 51 40" fill="#fff" stroke="#1d2b24" stroke-width="3.5" stroke-linecap="round"/><path d="M17 40 h4 M32 25 v4 M43 29 l-3 3 M21 29 l3 3 M47 40 h-4" stroke="#1d2b24" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="40" x2="43" y2="27" stroke="#E8553D" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#1d2b24"/><path d="M14 49 h36" stroke="#1E6B3E" stroke-width="3.5" stroke-linecap="round"/></svg><div><h1>Tempo-Rechner</h1><small>NT 10 · Gleichförmige Bewegung · zu zweit</small></div><nav class="schritte" aria-label="Stationen"></nav></header>
+<main></main>
+<p class="hinweis-ip">Fortschritt und Messwerte bleiben auf diesem iPad gespeichert.</p>
+<script>window.WERTE={};window.BUEHNE={};
+
+BUEHNE.bild=(bu,S)=>{bu.innerHTML=S.svg;};
+BUEHNE.messung=(bu,S,E)=>{
+  const K='bew-messung-v1';let d={g:['','',''],j:['','','']};try{const q=JSON.parse(localStorage.getItem(K));if(q&&q.g)d=q;}catch(e){}
+  const row=(r,l)=>'<tr><th>'+l+'</th>'+[0,1,2].map(i=>'<td><input inputmode="decimal" autocomplete="off" data-r="'+r+'" data-i="'+i+'" aria-label="'+l+' bei '+(5*(i+1))+' m" value="'+(d[r][i]||'')+'"></td>').join('')+'</tr>';
+  bu.innerHTML='<table class="tab"><tr><th>Strecke s</th><th>5 m</th><th>10 m</th><th>15 m</th></tr>'+row('g','Zeit Gehen (s)')+row('j','Zeit Joggen (s)')+'</table>'+
+    '<div class="reihe" style="justify-content:center"><button class="btn haupt" type="button" id="zeichne">Diagramm zeichnen</button>'+
+    '<button class="btn klein" type="button" id="bsp">Keine Messung? Beispielwerte</button></div><div id="plot"></div><p class="fb" id="mfb"></p>';
+  const inp=[...bu.querySelectorAll('input')];
+  inp.forEach(x=>x.addEventListener('input',()=>{d[x.dataset.r][x.dataset.i]=x.value;try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}}));
+  bu.querySelector('#bsp').onclick=()=>{d={g:['3,6','7,2','10,8'],j:['1,8','3,6','5,4']};inp.forEach(x=>{x.value=d[x.dataset.r][x.dataset.i];});try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}};
+  const mfb=bu.querySelector('#mfb');
+  bu.querySelector('#zeichne').onclick=()=>{
+    const g=d.g.map(zahl),j=d.j.map(zahl);
+    const okR=r=>r.every(x=>x!==null&&x>0)&&r[0]<r[1]&&r[1]<r[2];
+    if(!okR(g)||!okR(j)){mfb.className='fb schlecht';mfb.textContent='Bitte alle sechs Zeiten eintragen. Die Zeiten müssen von 5 m bis 15 m größer werden.';return;}
+    mfb.textContent='';mfb.className='fb';
+    bu.querySelector('#plot').innerHTML=plot([[0].concat(g),[0].concat(j)]);
+    WERTE.geh=15/g[2];WERTE.gehkmh=Math.round(WERTE.geh*10)/10*3.6;
+    E[0].fertig('Gut. Eure Punkte liegen ungefähr auf einer Geraden durch den Nullpunkt. Ihr wart also gleichmäßig schnell: eine gleichförmige Bewegung.');
+  };
+  function plot(R){
+    const tmax=Math.max(2,Math.ceil(Math.max(R[0][3],R[1][3])/2)*2),W=620,H=380,L=70,O=20,w=W-L-24,h=H-O-56;
+    const px=t=>L+t/tmax*w,py=s=>O+h-s/15*h;let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weg-Zeit-Diagramm eurer Messung"><rect x="'+L+'" y="'+O+'" width="'+w+'" height="'+h+'" fill="#fff"/>';
+    const sx=tmax<=8?1:2;for(let t=0;t<=tmax;t+=sx){o+='<line x1="'+px(t)+'" y1="'+O+'" x2="'+px(t)+'" y2="'+(O+h)+'" stroke="#cfd8e8"/><text x="'+px(t)+'" y="'+(O+h+22)+'" font-size="16" text-anchor="middle">'+t+'</text>';}
+    for(let s=0;s<=15;s+=5){o+='<line x1="'+L+'" y1="'+py(s)+'" x2="'+(L+w)+'" y2="'+py(s)+'" stroke="#cfd8e8"/><text x="'+(L-8)+'" y="'+(py(s)+5)+'" font-size="16" text-anchor="end">'+s+'</text>';}
+    o+='<path d="M'+L+' '+O+' V'+(O+h)+' H'+(L+w)+'" fill="none" stroke="#1d2b24" stroke-width="3"/>';
+    o+='<text x="'+(L+w/2)+'" y="'+(H-8)+'" font-size="17" font-weight="bold" text-anchor="middle">Zeit t in s</text><text x="18" y="'+(O+h/2)+'" font-size="17" font-weight="bold" text-anchor="middle" transform="rotate(-90 18 '+(O+h/2)+')">Weg s in m</text>';
+    const farb=['#2B7BB9','#E8553D'],nam=['Gehen','Joggen'];
+    R.forEach((r,k)=>{const pts=r.map((t,i)=>[px(t),py(i*5)]);o+='<path d="'+pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ')+'" fill="none" stroke="'+farb[k]+'" stroke-width="4"/>';
+      pts.forEach(p=>{o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+farb[k]+'" stroke="#1d2b24" stroke-width="2"/>';});
+      const p=pts[3];o+='<text x="'+(p[0]+8)+'" y="'+(p[1]+(k?-8:20))+'" font-size="17" font-weight="bold" fill="'+farb[k]+'">'+nam[k]+'</text>';});
+    return o+'</svg>';
+  }
+};
+
+
+const ST=[{"titel": "Eure Messung", "buehne": "messung", "intro": "Tragt die Zeiten aus dem Flur ein. Das Diagramm zeichnet sich dann von selbst.", "aufgaben": [{"typ": "aktion", "frage": "Tragt eure Zeiten in Sekunden ein und tippt auf „Diagramm zeichnen“."}, {"typ": "mc", "frage": "Welche Linie ist steiler?", "optionen": [["Die Linie fürs Joggen.", true, "Beim Joggen schafft ihr in der gleichen Zeit mehr Weg. Darum steigt die Linie schneller an."], ["Die Linie fürs Gehen.", false, "Schau genau hin: Welche Linie ist schon nach kurzer Zeit weit oben?"], ["Beide sind gleich steil.", false, "Vergleicht die Zeiten für 15 m. Waren sie gleich?"]], "loes": "Die Linie fürs Joggen ist steiler. Steiler heißt schneller."}, {"typ": "zahl", "frage": "Berechnet eure Geschwindigkeit beim Gehen: v = s : t mit s = 15 m.", "soll": "geh", "tolRel": 0.04, "einheit": "m/s", "tipp": "Teilt 15 m durch eure Zeit für 15 m.", "stellen": 1}, {"typ": "zahl", "frage": "Rechnet eure Geh-Geschwindigkeit in km/h um.", "soll": "gehkmh", "tolRel": 0.05, "einheit": "km/h", "tipp": "Von m/s nach km/h: mal 3,6.", "stellen": 1}]}, {"titel": "Diagramm lesen", "buehne": "bild", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 620 420\" class=\"\" role=\"img\" aria-label=\"Diagramm Weg s in m über Zeit t in s\"><rect x=\"74\" y=\"30\" width=\"520\" height=\"328\" fill=\"#fff\"/><line x1=\"74.0\" y1=\"30\" x2=\"74.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"126.0\" y1=\"30\" x2=\"126.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"178.0\" y1=\"30\" x2=\"178.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"230.0\" y1=\"30\" x2=\"230.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"282.0\" y1=\"30\" x2=\"282.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"334.0\" y1=\"30\" x2=\"334.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"386.0\" y1=\"30\" x2=\"386.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"438.0\" y1=\"30\" x2=\"438.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"490.0\" y1=\"30\" x2=\"490.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"542.0\" y1=\"30\" x2=\"542.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"594.0\" y1=\"30\" x2=\"594.0\" y2=\"358\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"358.0\" x2=\"594\" y2=\"358.0\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"303.3\" x2=\"594\" y2=\"303.3\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"248.7\" x2=\"594\" y2=\"248.7\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"194.0\" x2=\"594\" y2=\"194.0\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"139.3\" x2=\"594\" y2=\"139.3\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"84.7\" x2=\"594\" y2=\"84.7\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><line x1=\"74\" y1=\"30.0\" x2=\"594\" y2=\"30.0\" stroke=\"#cfd8e8\" stroke-width=\"1.2\"/><text x=\"74.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">0<\/text><text x=\"126.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">1<\/text><text x=\"178.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">2<\/text><text x=\"230.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">3<\/text><text x=\"282.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">4<\/text><text x=\"334.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">5<\/text><text x=\"386.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">6<\/text><text x=\"438.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">7<\/text><text x=\"490.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">8<\/text><text x=\"542.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">9<\/text><text x=\"594.0\" y=\"382\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"middle\" fill=\"#1d2b24\">10<\/text><text x=\"64\" y=\"364.0\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">0<\/text><text x=\"64\" y=\"309.3\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">5<\/text><text x=\"64\" y=\"254.7\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">10<\/text><text x=\"64\" y=\"200.0\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">15<\/text><text x=\"64\" y=\"145.3\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">20<\/text><text x=\"64\" y=\"90.7\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">25<\/text><text x=\"64\" y=\"36.0\" font-size=\"17\" font-family=\"Arial\" text-anchor=\"end\" fill=\"#1d2b24\">30<\/text><path d=\"M74 16 V358 H610\" fill=\"none\" stroke=\"#1d2b24\" stroke-width=\"3\"/><path d=\"M68 24 L74 12 L80 24z M602 352 L614 358 L602 364z\" fill=\"#1d2b24\"/><text x=\"334.0\" y=\"408\" font-size=\"18\" font-family=\"Arial\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1d2b24\">Zeit t in s<\/text><text x=\"20\" y=\"194.0\" font-size=\"18\" font-family=\"Arial\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#1d2b24\" transform=\"rotate(-90 20 194.0)\">Weg s in m<\/text><path d=\"M74.0 358.0 L594.0 30.0\" fill=\"none\" stroke=\"#E8553D\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"586.0\" y=\"18.0\" font-size=\"19\" font-family=\"Arial\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#E8553D\">Lea<\/text><path d=\"M74.0 358.0 L594.0 194.0\" fill=\"none\" stroke=\"#2B7BB9\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"586.0\" y=\"182.0\" font-size=\"19\" font-family=\"Arial\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#2B7BB9\">Ali<\/text><path d=\"M74.0 248.7 L594.0 248.7\" fill=\"none\" stroke=\"#7B5EA7\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"586.0\" y=\"236.7\" font-size=\"19\" font-family=\"Arial\" font-weight=\"bold\" text-anchor=\"end\" fill=\"#7B5EA7\">Ben<\/text><\/svg>", "intro": "Ali, Lea und Ben auf dem Pausenhof. Das Diagramm zeigt, wie weit jeder vom Start entfernt ist.", "aufgaben": [{"typ": "mc", "frage": "Wer ist am schnellsten?", "optionen": [["Lea", true, "Ihre Linie ist am steilsten: In 10 s schafft sie 30 m."], ["Ali", false, "Ali schafft in 10 s nur 15 m. Wer schafft mehr?"], ["Ben", false, "Bens Linie ist waagrecht. Sein Weg wird gar nicht größer."]], "loes": "Lea. Ihre Linie ist am steilsten."}, {"typ": "mc", "frage": "Was macht Ben?", "optionen": [["Er steht still, 10 m vom Start entfernt.", true, "Waagrechte Linie im Weg-Zeit-Diagramm heißt: Der Weg ändert sich nicht."], ["Er läuft gleich schnell.", false, "Dann würde seine Linie ansteigen."], ["Er läuft mit 10 m/s.", false, "Die 10 ist ein Weg, keine Geschwindigkeit. Sein Weg ändert sich nicht."]], "loes": "Ben steht still. Waagrecht heißt: kein Weg dazu."}, {"typ": "zahl", "frage": "Wie weit ist Ali nach 8 Sekunden gekommen?", "soll": 12, "tol": 0.5, "einheit": "m", "tipp": "Geh bei 8 s senkrecht nach oben bis zu Alis Linie, dann waagrecht nach links."}, {"typ": "zahl", "frage": "Berechne Leas Geschwindigkeit.", "soll": 3, "tol": 0.05, "einheit": "m/s", "tipp": "v = s : t. Nimm einen Punkt auf ihrer Linie, zum Beispiel nach 10 s.", "fehler": [[0.33, 0.04, "Andersherum: Weg geteilt durch Zeit, also 30 m : 10 s."]]}]}, {"titel": "Rechnen", "buehne": null, "intro": "Drei kurze Rechnungen. Komma ist erlaubt. Ein Tipp hilft, wenn du nicht weiterkommst.", "aufgaben": [{"typ": "zahl", "frage": "Eine Radfahrerin fährt gleichmäßig 150 m in 30 s. Wie schnell ist sie?", "soll": 5, "tol": 0.05, "einheit": "m/s", "tipp": "v = s : t", "fehler": [[0.2, 0.02, "Weg durch Zeit, nicht Zeit durch Weg."], [4500, 1, "Nicht malnehmen. v = s : t."]]}, {"typ": "zahl", "frage": "Wie schnell ist die Radfahrerin in km/h?", "soll": 18, "tol": 0.2, "einheit": "km/h", "tipp": "m/s mal 3,6 ergibt km/h.", "fehler": [[1.4, 0.1, "Von m/s nach km/h rechnet man mal 3,6, nicht geteilt."]]}, {"typ": "zahl", "frage": "Ein Bus fährt 2 Minuten lang gleichmäßig mit 15 m/s. Wie weit kommt er?", "soll": 1800, "tol": 1, "einheit": "m", "tipp": "s = v · t. Rechne zuerst 2 Minuten in Sekunden um.", "fehler": [[30, 0.5, "Du hast mit 2 gerechnet. 2 Minuten sind 120 Sekunden."]]}]}], MERK=["Geschwindigkeit: v = Δs : Δt, also Weg geteilt durch Zeit.", "Weg bei gleichförmiger Bewegung: s = v · t.", "Im Weg-Zeit-Diagramm gilt: Je steiler die Gerade, desto schneller. Waagrecht heißt: steht still.", "1 m/s = 3,6 km/h."], KEY="bew-tempo-v1", ENDE="<b>Jetzt schriftlich:<\/b> Arbeitsblatt Aufgabe 3 und 4. Wer fertig ist, macht Aufgabe 5.";
+window.WERTE=window.WERTE||{};window.BUEHNE=window.BUEHNE||{};
+let z={s:0,fertig:[]};try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&Array.isArray(q.fertig))z=q;}catch(e){}
+function sp(){try{localStorage.setItem(KEY,JSON.stringify(z));}catch(e){}}
+const $=s=>document.querySelector(s);
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function mischen(a){a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]];}return a;}
+function zahl(t){t=String(t).trim().replace(/\s/g,'').replace(',','.');if(t===''||t==='-'||isNaN(Number(t)))return null;return Number(t);}
+function dz(x,st){st=st==null?1:st;const r=Math.round(x*Math.pow(10,st))/Math.pow(10,st);return String(r).replace('.',',');}
+function aufgabe(A,j){
+  const el=h('div','aufgabe');el.innerHTML='<p class="fr"><span class="n">'+(j+1)+'</span><span>'+A.frage+'</span></p>';
+  const fb=h('p','fb');const v=h('p','versuche');const E={el:el,onok:()=>{}};let f=0,ok=false;
+  function fertig(txt,klasse){if(ok)return;ok=true;el.classList.add('ok');if(txt){fb.className='fb '+(klasse||'gut');fb.innerHTML=txt;}E.onok();}
+  E.fertig=fertig;
+  function fehl(txt){f++;fb.className='fb schlecht';fb.innerHTML=txt;v.textContent='Fehlversuche: '+f+' von 3';if(f>=3){E.loesen();}}
+  if(A.typ==='mc'){
+    const box=h('div','opts'+(A.bilder?' bilder':''));el.appendChild(box);const opts=mischen(A.optionen);
+    opts.forEach(o=>{const b=h('button','opt',o[0]);b.type='button';box.appendChild(b);b.onclick=()=>{if(ok)return;
+      if(o[1]){b.classList.add('richtig');fertig('Richtig. '+(o[2]||''));}else{b.classList.add('falsch');b.disabled=true;fehl(o[2]||'Noch nicht.');}};});
+    E.loesen=()=>{[...box.children].forEach((b,i)=>{if(opts[i][1])b.classList.add('richtig');});fertig('Lösung: '+(A.loes||''),'loes');};
+  }else if(A.typ==='zahl'){
+    const zz=h('div','zahlzeile');const inp=h('input');inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Antwort');
+    const ei=h('span','einh',A.einheit||'');const pr=h('button','btn','Prüfen');pr.type='button';zz.appendChild(inp);zz.appendChild(ei);zz.appendChild(pr);
+    if(A.tipp){const tb=h('button','btn klein','Tipp');tb.type='button';tb.onclick=()=>{fb.className='fb tipp';fb.innerHTML=A.tipp;};zz.appendChild(tb);}
+    el.appendChild(zz);
+    const soll=()=>typeof A.soll==='string'?WERTE[A.soll]:A.soll;
+    pr.onclick=()=>{if(ok)return;const x=zahl(inp.value);if(x===null){fb.className='fb tipp';fb.textContent='Bitte eine Zahl eintragen (Komma ist erlaubt).';return;}
+      const s=soll();const tol=A.tolRel?Math.abs(s)*A.tolRel:(A.tol||0);
+      if(Math.abs(x-s)<=tol+1e-9){inp.disabled=true;pr.disabled=true;fertig('Richtig. '+(A.gut||''));return;}
+      for(const fe of (A.fehler||[])){if(Math.abs(x-fe[0])<=fe[1]){fehl(fe[2]);return;}}
+      fehl(x>s?'Zu groß. Prüfe deine Rechnung.':'Zu klein. Prüfe deine Rechnung.');};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')pr.click();});
+    E.loesen=()=>{const s=soll();inp.value=dz(s,A.stellen==null?1:A.stellen);inp.disabled=true;pr.disabled=true;
+      fertig('Lösung: '+(typeof A.loes==='function'?A.loes():(A.loes||dz(s)+' '+(A.einheit||''))),'loes');};
+  }else{E.loesen=()=>fertig('');}
+  el.appendChild(fb);el.appendChild(v);return E;
+}
+function zeige(i){
+  if(i>=ST.length)return ende();
+  z.s=i;sp();leiste();const S=ST[i];const m=$('main');m.innerHTML='';window.scrollTo(0,0);
+  const k=h('section','karte');m.appendChild(k);
+  k.appendChild(h('div','kkopf','<div class="nr">Station '+(i+1)+' von '+ST.length+'</div><h2>'+S.titel+'</h2><p>'+S.intro+'</p>'));
+  let bu=null;if(S.buehne){bu=h('div','buehne');k.appendChild(bu);}
+  const auf=h('div','aufgaben');k.appendChild(auf);
+  const fu=h('div','fuss');const w=h('button','btn weiter',i<ST.length-1?'Nächste Station':'Zum Abschluss');w.type='button';w.disabled=true;
+  w.onclick=()=>{if(!z.fertig.includes(i))z.fertig.push(i);zeige(i+1);};fu.appendChild(w);k.appendChild(fu);
+  const els=S.aufgaben.map((A,j)=>{const E=aufgabe(A,j);auf.appendChild(E.el);return E;});
+  els.forEach((E,j)=>{if(j>0)E.el.classList.add('zu');E.onok=()=>{if(j+1<els.length){els[j+1].el.classList.remove('zu');}else{w.disabled=false;w.classList.add('flash');}};});
+  if(!els.length)w.disabled=false;
+  if(bu&&BUEHNE[S.buehne])BUEHNE[S.buehne](bu,S,els);
+}
+function ende(){
+  const m=$('main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);const e=h('div','ende');k.appendChild(e);
+  e.appendChild(h('h2',null,'Geschafft!'));e.appendChild(h('p',null,'Das solltest du jetzt können:'));
+  const ol=h('ol');MERK.forEach(t=>ol.appendChild(h('li',null,t)));e.appendChild(ol);
+  e.appendChild(h('div','auftrag',ENDE));
+  const r=h('button','btn','Nochmal von vorn');r.type='button';r.onclick=()=>{z={s:0,fertig:[]};sp();zeige(0);};e.appendChild(r);
+  z.s=ST.length;sp();leiste();
+}
+function leiste(){const l=$('.schritte');l.innerHTML='';ST.forEach((S,i)=>{const b=h('button','schritt',String(i+1));b.type='button';b.setAttribute('aria-label','Station '+(i+1)+': '+S.titel);
+  if(z.fertig.includes(i))b.classList.add('fertig');if(i===z.s)b.classList.add('akt');
+  b.disabled=!(z.fertig.includes(i)||i===z.s||z.fertig.includes(i-1));b.onclick=()=>zeige(i);l.appendChild(b);});}
+
+zeige(Math.min(z.s,ST.length));</script>
+</body></html>

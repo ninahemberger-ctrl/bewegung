@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bremsweg-Training · NT 10</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--koralle-h:#FBE0DA;--blau-h:#DDEFF8;--lila:#7B5EA7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink);padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg.logo{width:44px;height:44px;flex:none}
+.top h1{font-family:"Arial Black",Arial,sans-serif;font-size:22px;margin:0;line-height:1.1}
+.top small{display:block;color:var(--muted);font-size:13px;font-family:Verdana,Arial,sans-serif}
+.schritte{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.schritt{min-height:44px;min-width:44px;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:4px 14px;font-weight:bold;font-size:15px;cursor:pointer}
+.schritt.akt{background:var(--ink);color:#fff}.schritt.fertig{background:var(--gruen);color:#fff;border-color:var(--gruen-d)}
+.schritt:disabled{opacity:.45;cursor:default}
+main{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+.karte{background:#fff;border:2px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.kkopf{background:var(--gruen-h);border-bottom:2px solid var(--ink);padding:14px 20px}
+.kkopf .nr{font-size:13px;font-weight:bold;letter-spacing:.1em;text-transform:uppercase;color:var(--gruen-d)}
+.kkopf h2{font-family:"Arial Black",Arial,sans-serif;font-size:28px;margin:2px 0 4px;line-height:1.1}
+.kkopf p{margin:0;color:var(--muted)}
+.buehne{position:relative;background:#FBFDF8;border-bottom:2px solid var(--ink);padding:12px 16px}
+.buehne svg{display:block;width:100%;height:auto;max-height:52vh;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn{min-height:50px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 18px;font-weight:bold;cursor:pointer}
+.btn.haupt{background:var(--koralle);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.haupt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.weiter{background:var(--gruen);color:#fff}
+.btn.klein{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.an{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.45}
+.aufgaben{padding:16px 20px 20px;display:grid;gap:14px}
+.aufgabe{border:2px solid var(--ink);border-radius:16px;padding:12px 16px;background:#fff}
+.aufgabe.zu{opacity:.4;pointer-events:none}
+.aufgabe.ok{border-color:var(--gruen-d);background:#f4fbf2}
+.aufgabe .fr{font-weight:bold;margin:0 0 8px;display:flex;gap:10px;align-items:flex-start}
+.aufgabe .fr .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gruen);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.opts{display:grid;gap:8px}
+.opts.bilder{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.opt{text-align:left;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 14px;cursor:pointer;font-size:17px;line-height:1.35}
+.opt svg{width:100%;height:auto;display:block}
+.opt.falsch{background:var(--koralle-h);border-color:var(--koralle)}
+.opt.richtig{background:var(--gruen-h);border-color:var(--gruen-d);font-weight:bold}
+.zahlzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zahlzeile input{width:150px;min-height:52px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:20px;text-align:right;background:#fffdf5}
+.zahlzeile .einh{font-weight:bold;font-size:19px;min-width:40px}
+.fb{margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:16px}
+.fb.gut{background:var(--gruen-h)}.fb.schlecht{background:var(--koralle-h)}.fb.loes{background:var(--gelb-h)}.fb.tipp{background:var(--blau-h)}
+.fb:empty{display:none}
+.versuche{font-size:13px;color:var(--muted);margin-top:4px}
+.fuss{display:flex;justify-content:flex-end;padding:0 20px 20px}
+.ende{padding:22px;display:grid;gap:14px}
+.ende h2{font-family:"Arial Black",Arial,sans-serif;font-size:32px;margin:0}
+.ende ol{margin:0;padding-left:24px}.ende li{margin:6px 0}
+.auftrag{background:var(--gelb-h);border:2px solid var(--ink);border-radius:16px;padding:12px 16px}
+.hinweis-ip{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+.tab{border-collapse:collapse;font-size:17px;background:#fff;margin:6px auto}
+.tab th,.tab td{border:2px solid var(--ink);padding:6px 12px;text-align:center}
+.tab th{background:var(--gruen-h)}
+.tab input{width:90px;min-height:46px;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font-size:18px;text-align:right;background:#fffdf5}
+.formelkarte{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 16px;font-weight:bold;margin:4px 6px 4px 0}
+.reihe{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.reihe .lab{font-weight:bold;font-size:15px;min-width:120px}
+input[type=range]{width:min(420px,100%);height:44px;accent-color:var(--koralle)}
+.anzeige{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.anzeige div{border:2px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff;font-size:16px}
+.anzeige b{font-size:19px}
+.ergebnis{margin-top:10px;padding:10px 14px;border-radius:14px;font-weight:bold;font-size:18px;border:2px solid var(--ink)}
+.ergebnis.gut{background:var(--gruen-h)}.ergebnis.schlecht{background:var(--koralle-h)}
+.flash{animation:fl .6s ease}@keyframes fl{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(max-width:640px){.kkopf h2{font-size:23px}.schritte{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header class="top"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3FA34D"/><rect x="7" y="7" width="50" height="50" rx="12" fill="#FCEFD0"/><path d="M13 40 A19 19 0 1 1 51 40" fill="#fff" stroke="#1d2b24" stroke-width="3.5" stroke-linecap="round"/><path d="M17 40 h4 M32 25 v4 M43 29 l-3 3 M21 29 l3 3 M47 40 h-4" stroke="#1d2b24" stroke-width="2.5" stroke-linecap="round"/><line x1="32" y1="40" x2="43" y2="27" stroke="#E8553D" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="#1d2b24"/><path d="M14 49 h36" stroke="#1E6B3E" stroke-width="3.5" stroke-linecap="round"/></svg><div><h1>Bremsweg-Training</h1><small>NT 10 · Bremsweg · Schritt für Schritt</small></div><nav class="schritte" aria-label="Stationen"></nav></header>
+<main></main>
+<p class="hinweis-ip">Werte: Reaktionszeit 1 s, Haftreibungszahlen gerundet. Fortschritt bleibt auf diesem iPad.</p>
+<script>window.WERTE={};window.BUEHNE={};
+BUEHNE.bild=(bu,S)=>{bu.innerHTML=S.svg;};
+
+const ST=[{"titel": "Umrechnen", "buehne": "bild", "svg": "<div style=\"text-align:center\"><span class=\"formelkarte\">km/h : 3,6 = m/s<\/span><span class=\"formelkarte\">m/s · 3,6 = km/h<\/span><\/div>", "intro": "Für alle Bremsweg-Rechnungen brauchst du die Geschwindigkeit in m/s.", "aufgaben": [{"typ": "zahl", "frage": "Rechne 72 km/h in m/s um.", "soll": 20.0, "tol": 0.05, "einheit": "m/s", "tipp": "72 : 3,6", "fehler": [[259.2, 1, "Von km/h nach m/s wird geteilt, nicht malgenommen."]]}, {"typ": "zahl", "frage": "Rechne 50 km/h in m/s um (auf eine Stelle nach dem Komma).", "soll": 13.9, "tol": 0.06, "einheit": "m/s", "tipp": "50 : 3,6", "fehler": [[180, 1, "Von km/h nach m/s wird geteilt, nicht malgenommen."]]}]}, {"titel": "Reaktionsweg", "buehne": "bild", "svg": "<div style=\"text-align:center\"><span class=\"formelkarte\">Reaktionsweg: s<sub>R<\/sub> = v<sub>A<\/sub> · t<sub>R<\/sub><\/span><span class=\"formelkarte\">Reaktionszeit t<sub>R<\/sub> ≈ 1 s<\/span><\/div>", "intro": "Bis der Fuß auf der Bremse ist, vergeht etwa 1 Sekunde. So lange fährt das Auto ungebremst weiter.", "aufgaben": [{"typ": "zahl", "frage": "Wie lang ist der Reaktionsweg bei 72 km/h?", "soll": 20.0, "tol": 0.1, "einheit": "m", "tipp": "Erst in m/s umrechnen (20 m/s), dann mal 1 s.", "fehler": [[72, 0.5, "Rechne mit der Geschwindigkeit in m/s, nicht in km/h."]]}, {"typ": "mc", "frage": "Wer am Handy ist, reagiert erst nach 2 s. Was passiert mit dem Reaktionsweg?", "optionen": [["Er wird doppelt so lang.", true, "Doppelte Zeit bei gleicher Geschwindigkeit: doppelter Weg, hier 40 m."], ["Er bleibt gleich.", false, "Das Auto fährt in der zusätzlichen Sekunde ungebremst weiter."], ["Er wird viermal so lang.", false, "Der Reaktionsweg wächst gleichmäßig mit der Zeit, er wird nicht quadriert."]], "loes": "Doppelt so lang, 40 m statt 20 m."}]}, {"titel": "Bremsverzögerung", "buehne": "bild", "svg": "<table class=\"tab\"><tr><th>Straße<\/th><th>trocken<\/th><th>nass<\/th><th>Schnee<\/th><th>Eis<\/th><\/tr><tr><th>Haftreibungszahl μ<\/th><td>0,8<\/td><td>0,5<\/td><td>0,2<\/td><td>0,1<\/td><\/tr><\/table><div style=\"text-align:center\"><span class=\"formelkarte\">a<sub>B<\/sub> = μ · 9,81 m/s²<\/span><\/div>", "intro": "Wie stark ein Auto bremsen kann, hängt von der Straße ab. Die Haftreibungszahl μ (sprich: mü) steht in der Tabelle.", "aufgaben": [{"typ": "zahl", "frage": "Berechne die Bremsverzögerung auf nasser Straße.", "soll": 4.9, "tol": 0.06, "einheit": "m/s²", "tipp": "0,5 · 9,81", "fehler": [[19.6, 0.2, "Malnehmen, nicht teilen: 0,5 · 9,81."]]}, {"typ": "mc", "frage": "Auf welcher Straße ist der Bremsweg am längsten?", "optionen": [["Eis", true, "Kleinstes μ, also kleinste Bremsverzögerung: Das Auto wird nur langsam langsamer."], ["trocken", false, "Auf trockener Straße greifen die Reifen am besten. Dort ist der Bremsweg am kürzesten."], ["nass", false, "Nass ist schlechter als trocken, aber Schnee und Eis sind noch schlechter."]], "loes": "Auf Eis."}]}, {"titel": "Bremsweg", "buehne": "bild", "svg": "<div style=\"text-align:center\"><span class=\"formelkarte\">Bremsweg: s<sub>B<\/sub> = v<sub>A<\/sub>² : (2 · a<sub>B<\/sub>)<\/span><\/div>", "intro": "Jetzt alles zusammen: 72 km/h sind 20 m/s.", "aufgaben": [{"typ": "zahl", "frage": "Wie lang ist der Bremsweg bei 72 km/h auf nasser Straße (a<sub>B<\/sub> = 4,9 m/s²)?", "soll": 40.8, "tol": 0.4, "einheit": "m", "tipp": "20 · 20 = 400, dann 400 : (2 · 4,9) = 400 : 9,8", "fehler": [[81.6, 1, "Die 2 fehlt: Teile durch 2 · a<sub>B<\/sub>, also durch 9,8."], [2.0, 0.1, "v<sub>A<\/sub> muss quadriert werden: 20 · 20 = 400."], [4.1, 0.2, "v<sub>A<\/sub> muss quadriert werden: 20 · 20 = 400."]]}, {"typ": "zahl", "frage": "Und auf trockener Straße (a<sub>B<\/sub> = 7,8 m/s²)?", "soll": 25.6, "tol": 0.4, "einheit": "m", "tipp": "400 : (2 · 7,8) = 400 : 15,6", "fehler": [[51.3, 1, "Die 2 fehlt: Teile durch 2 · 7,8 = 15,6."]]}]}, {"titel": "Anhalteweg", "buehne": "bild", "svg": "<div style=\"text-align:center\"><span class=\"formelkarte\">Anhalteweg = Reaktionsweg + Bremsweg<\/span><\/div>", "intro": "Vom Erkennen der Gefahr bis zum Stillstand.", "aufgaben": [{"typ": "zahl", "frage": "Wie lang ist der Anhalteweg bei 72 km/h auf nasser Straße?", "soll": 60.8, "tol": 0.5, "einheit": "m", "tipp": "20 m Reaktionsweg plus 40,8 m Bremsweg", "fehler": [[40.8, 0.5, "Das ist nur der Bremsweg. Der Reaktionsweg kommt dazu."]]}, {"typ": "mc", "frage": "Ein Auto fährt doppelt so schnell. Was passiert mit dem Bremsweg?", "optionen": [["Er wird viermal so lang.", true, "In der Formel wird v<sub>A<\/sub> quadriert: 2 · 2 = 4."], ["Er wird doppelt so lang.", false, "Schau auf die Formel: v<sub>A<\/sub>² heißt v<sub>A<\/sub> · v<sub>A<\/sub>."], ["Er bleibt gleich, die Bremsen sind ja gleich.", false, "Gleiche Bremsen, aber viel mehr Tempo, das abgebaut werden muss."]], "loes": "Viermal so lang."}]}], MERK=["Anhalteweg = Reaktionsweg + Bremsweg.", "Reaktionsweg: s<sub>R<\/sub> = v<sub>A<\/sub> · t<sub>R<\/sub> mit t<sub>R<\/sub> ≈ 1 s.", "Bremsverzögerung: a<sub>B<\/sub> = μ · 9,81 m/s². Bremsweg: s<sub>B<\/sub> = v<sub>A<\/sub>² : (2 · a<sub>B<\/sub>).", "Doppelte Geschwindigkeit, vierfacher Bremsweg. Nasse oder glatte Straße: viel längerer Bremsweg."], KEY="bew-training-v1", ENDE="<b>Jetzt schriftlich:<\/b> Arbeitsblatt weiter rechnen. Vergleiche deine Ergebnisse mit deinem Nachbarn.";
+window.WERTE=window.WERTE||{};window.BUEHNE=window.BUEHNE||{};
+let z={s:0,fertig:[]};try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&Array.isArray(q.fertig))z=q;}catch(e){}
+function sp(){try{localStorage.setItem(KEY,JSON.stringify(z));}catch(e){}}
+const $=s=>document.querySelector(s);
+function h(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function mischen(a){a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]];}return a;}
+function zahl(t){t=String(t).trim().replace(/\s/g,'').replace(',','.');if(t===''||t==='-'||isNaN(Number(t)))return null;return Number(t);}
+function dz(x,st){st=st==null?1:st;const r=Math.round(x*Math.pow(10,st))/Math.pow(10,st);return String(r).replace('.',',');}
+function aufgabe(A,j){
+  const el=h('div','aufgabe');el.innerHTML='<p class="fr"><span class="n">'+(j+1)+'</span><span>'+A.frage+'</span></p>';
+  const fb=h('p','fb');const v=h('p','versuche');const E={el:el,onok:()=>{}};let f=0,ok=false;
+  function fertig(txt,klasse){if(ok)return;ok=true;el.classList.add('ok');if(txt){fb.className='fb '+(klasse||'gut');fb.innerHTML=txt;}E.onok();}
+  E.fertig=fertig;
+  function fehl(txt){f++;fb.className='fb schlecht';fb.innerHTML=txt;v.textContent='Fehlversuche: '+f+' von 3';if(f>=3){E.loesen();}}
+  if(A.typ==='mc'){
+    const box=h('div','opts'+(A.bilder?' bilder':''));el.appendChild(box);const opts=mischen(A.optionen);
+    opts.forEach(o=>{const b=h('button','opt',o[0]);b.type='button';box.appendChild(b);b.onclick=()=>{if(ok)return;
+      if(o[1]){b.classList.add('richtig');fertig('Richtig. '+(o[2]||''));}else{b.classList.add('falsch');b.disabled=true;fehl(o[2]||'Noch nicht.');}};});
+    E.loesen=()=>{[...box.children].forEach((b,i)=>{if(opts[i][1])b.classList.add('richtig');});fertig('Lösung: '+(A.loes||''),'loes');};
+  }else if(A.typ==='zahl'){
+    const zz=h('div','zahlzeile');const inp=h('input');inp.setAttribute('inputmode','decimal');inp.setAttribute('autocomplete','off');inp.setAttribute('aria-label','Antwort');
+    const ei=h('span','einh',A.einheit||'');const pr=h('button','btn','Prüfen');pr.type='button';zz.appendChild(inp);zz.appendChild(ei);zz.appendChild(pr);
+    if(A.tipp){const tb=h('button','btn klein','Tipp');tb.type='button';tb.onclick=()=>{fb.className='fb tipp';fb.innerHTML=A.tipp;};zz.appendChild(tb);}
+    el.appendChild(zz);
+    const soll=()=>typeof A.soll==='string'?WERTE[A.soll]:A.soll;
+    pr.onclick=()=>{if(ok)return;const x=zahl(inp.value);if(x===null){fb.className='fb tipp';fb.textContent='Bitte eine Zahl eintragen (Komma ist erlaubt).';return;}
+      const s=soll();const tol=A.tolRel?Math.abs(s)*A.tolRel:(A.tol||0);
+      if(Math.abs(x-s)<=tol+1e-9){inp.disabled=true;pr.disabled=true;fertig('Richtig. '+(A.gut||''));return;}
+      for(const fe of (A.fehler||[])){if(Math.abs(x-fe[0])<=fe[1]){fehl(fe[2]);return;}}
+      fehl(x>s?'Zu groß. Prüfe deine Rechnung.':'Zu klein. Prüfe deine Rechnung.');};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')pr.click();});
+    E.loesen=()=>{const s=soll();inp.value=dz(s,A.stellen==null?1:A.stellen);inp.disabled=true;pr.disabled=true;
+      fertig('Lösung: '+(typeof A.loes==='function'?A.loes():(A.loes||dz(s)+' '+(A.einheit||''))),'loes');};
+  }else{E.loesen=()=>fertig('');}
+  el.appendChild(fb);el.appendChild(v);return E;
+}
+function zeige(i){
+  if(i>=ST.length)return ende();
+  z.s=i;sp();leiste();const S=ST[i];const m=$('main');m.innerHTML='';window.scrollTo(0,0);
+  const k=h('section','karte');m.appendChild(k);
+  k.appendChild(h('div','kkopf','<div class="nr">Station '+(i+1)+' von '+ST.length+'</div><h2>'+S.titel+'</h2><p>'+S.intro+'</p>'));
+  let bu=null;if(S.buehne){bu=h('div','buehne');k.appendChild(bu);}
+  const auf=h('div','aufgaben');k.appendChild(auf);
+  const fu=h('div','fuss');const w=h('button','btn weiter',i<ST.length-1?'Nächste Station':'Zum Abschluss');w.type='button';w.disabled=true;
+  w.onclick=()=>{if(!z.fertig.includes(i))z.fertig.push(i);zeige(i+1);};fu.appendChild(w);k.appendChild(fu);
+  const els=S.aufgaben.map((A,j)=>{const E=aufgabe(A,j);auf.appendChild(E.el);return E;});
+  els.forEach((E,j)=>{if(j>0)E.el.classList.add('zu');E.onok=()=>{if(j+1<els.length){els[j+1].el.classList.remove('zu');}else{w.disabled=false;w.classList.add('flash');}};});
+  if(!els.length)w.disabled=false;
+  if(bu&&BUEHNE[S.buehne])BUEHNE[S.buehne](bu,S,els);
+}
+function ende(){
+  const m=$('main');m.innerHTML='';const k=h('section','karte');m.appendChild(k);const e=h('div','ende');k.appendChild(e);
+  e.appendChild(h('h2',null,'Geschafft!'));e.appendChild(h('p',null,'Das solltest du jetzt können:'));
+  const ol=h('ol');MERK.forEach(t=>ol.appendChild(h('li',null,t)));e.appendChild(ol);
+  e.appendChild(h('div','auftrag',ENDE));
+  const r=h('button','btn','Nochmal von vorn');r.type='button';r.onclick=()=>{z={s:0,fertig:[]};sp();zeige(0);};e.appendChild(r);
+  z.s=ST.length;sp();leiste();
+}
+function leiste(){const l=$('.schritte');l.innerHTML='';ST.forEach((S,i)=>{const b=h('button','schritt',String(i+1));b.type='button';b.setAttribute('aria-label','Station '+(i+1)+': '+S.titel);
+  if(z.fertig.includes(i))b.classList.add('fertig');if(i===z.s)b.classList.add('akt');
+  b.disabled=!(z.fertig.includes(i)||i===z.s||z.fertig.includes(i-1));b.onclick=()=>zeige(i);l.appendChild(b);});}
+
+zeige(Math.min(z.s,ST.length));</script>
+</body></html>
